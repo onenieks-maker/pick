@@ -57,7 +57,9 @@ python3 -m http.server 8080
 ## QA
 
 ```bash
-python3 qa/test_shop.py
+python3 ../jugu-pick-shop-qa/test_shop.py
 ```
 
-PC 1280×800 · 모바일 390×844에서 콘솔 에러 0, 가로 넘침 0, 탭·필터·복사·제휴 링크 저장·대가성 문구 토글·PIN 잠금·다크 모드·`file://` 오프라인 로드를 실측합니다. 결과는 `qa/qa_report.json`, 스크린샷은 `qa/*.png`.
+PC 1280×800 · 모바일 390×844에서 콘솔 에러 0, 가로 넘침 0, 탭·필터·복사·제휴 링크 저장·대가성 문구 토글·PIN 잠금·다크 모드·`file://` 오프라인 로드를 실측합니다. 결과는 `../jugu-pick-shop-qa/qa_report.json`, 스크린샷은 `../jugu-pick-shop-qa/*.png`.
+
+> QA 폴더는 페이지 폴더 밖(`work/jugu-pick-shop-qa/`)에 있습니다. 페이지 폴더 안에 두면 미니앱 번들에 스크린샷까지 딸려 들어가기 때문입니다.

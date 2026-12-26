@@ -382,8 +382,10 @@ table.cmp th.col-top{background:var(--accent-soft);border-radius:var(--r-sm) var
 @media (min-width:720px){ .copy-backdrop{align-items:center;padding:24px} }
 .copy-sheet{width:min(620px,100%);background:var(--card);border-radius:24px 24px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
 @media (min-width:720px){ .copy-sheet{border-radius:24px;padding:24px} }
-.copy-sheet textarea{width:100%;min-height:220px;margin-top:12px;border:0;border-radius:var(--r-sm);background:var(--fill);padding:12px;font-size:13px;line-height:1.5;color:var(--ink);resize:vertical;font-family:inherit}
+.copy-sheet textarea{width:100%;min-height:220px;margin-top:12px;border:0;border-radius:var(--r-sm);background:var(--fill);padding:12px;font-size:13px;line-height:1.5;color:var(--ink);resize:vertical;font-family:inherit;user-select:text;-webkit-user-select:text}
 .copy-sheet .btn{margin-top:10px}
+.copy-actions{display:flex;gap:8px;margin-top:10px}
+.copy-actions .btn{flex:1 1 0;margin-top:0}
 </style>
 </head>
 <body>
@@ -470,9 +472,12 @@ table.cmp th.col-top{background:var(--accent-soft);border-radius:var(--r-sm) var
 <div class="copy-backdrop" id="copyBackdrop" hidden>
   <div class="copy-sheet" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
     <h2 id="copyTitle" style="font-size:18px;font-weight:800">요약 텍스트</h2>
-    <p class="sheet-sub">자동 복사가 막혀 있습니다. 아래 텍스트를 길게 눌러 전체 선택 후 복사해 주세요.</p>
+    <p class="sheet-sub">아래 텍스트를 길게 눌러 전체 선택 후 <b>복사</b>를 누르면 블로그·유튜브에 붙여넣을 수 있습니다. (Pickle 앱에서는 길게 눌러 복사합니다.)</p>
     <textarea id="copyArea" readonly aria-label="요약 텍스트"></textarea>
-    <button class="btn primary" id="copyClose" type="button">닫기</button>
+    <div class="copy-actions">
+      <button class="btn" id="copySelect" type="button">전체 선택</button>
+      <button class="btn primary" id="copyClose" type="button">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -887,8 +892,15 @@ table.cmp th.col-top{background:var(--accent-soft);border-radius:var(--r-sm) var
     return lines.join('\n');
   }
 
+  var IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+
   function copyToClipboard(text){
+    function manual(){
+      showManualCopy(text);
+      showToast('아래 텍스트를 길게 눌러 복사하세요');
+    }
     function fallback(){
+      if (IS_ANDROID) { manual(); return; }
       var ok = false;
       try {
         var ta = document.createElement('textarea');
@@ -904,15 +916,17 @@ table.cmp th.col-top{background:var(--accent-soft);border-radius:var(--r-sm) var
         document.body.removeChild(ta);
       } catch(e){ ok = false; }
       if (ok) { showToast('복사했습니다 · 블로그·유튜브에 붙여넣기'); return; }
-      showManualCopy(text);
+      manual();
     }
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(text).then(function(){
-        showToast('복사했습니다 · 블로그·유튜브에 붙여넣기');
-      }, fallback);
-    } else {
-      fallback();
+      try {
+        navigator.clipboard.writeText(text).then(function(){
+          showToast('복사했습니다 · 블로그·유튜브에 붙여넣기');
+        }, fallback);
+        return;
+      } catch(e){}
     }
+    fallback();
   }
 
   function showManualCopy(text){
@@ -920,7 +934,9 @@ table.cmp th.col-top{background:var(--accent-soft);border-radius:var(--r-sm) var
     var area = document.getElementById('copyArea');
     area.value = text;
     bd.hidden = false;
-    try { area.focus(); area.select(); } catch(e){}
+    setTimeout(function(){
+      try { area.focus(); area.select(); area.setSelectionRange(0, text.length); } catch(e){}
+    }, 30);
   }
 
   var toastTimer = null;
@@ -1260,6 +1276,11 @@ table.cmp th.col-top{background:var(--accent-soft);border-radius:var(--r-sm) var
   /* 복사 실패 시트 */
   document.getElementById('copyClose').addEventListener('click', function(){
     document.getElementById('copyBackdrop').hidden = true;
+  });
+  document.getElementById('copySelect').addEventListener('click', function(){
+    var area = document.getElementById('copyArea');
+    try { area.focus(); area.select(); area.setSelectionRange(0, area.value.length); } catch(e){}
+    showToast('전체 선택됨 · 길게 눌러 복사하세요');
   });
   document.getElementById('copyBackdrop').addEventListener('click', function(ev){
     if (ev.target === this) this.hidden = true;
