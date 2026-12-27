@@ -81,6 +81,42 @@ def validate(data: dict) -> list[str]:
     if len(products) < 15:
         errors.append(f"전체 상품 {len(products)}개 (최소 15개 필요)")
 
+    errors.extend(validate_sectors(data))
+    return errors
+
+
+def validate_sectors(data: dict) -> list[str]:
+    """sectors(멀티 섹터) 선택 검증 — 없으면 통과, 있으면 구조만 검사."""
+    errors: list[str] = []
+    sectors = data.get("sectors")
+    if sectors is None:
+        return errors
+    if not isinstance(sectors, list) or not sectors:
+        return ["sectors는 비어 있지 않은 배열이어야 합니다"]
+
+    cat_ids = {c.get("id") for c in data.get("categories", [])}
+    ids = [s.get("id") for s in sectors]
+    if len(ids) != len(set(ids)):
+        errors.append("sector id 중복")
+    if "life" not in ids:
+        errors.append("sector 'life'(생활·가전)가 없습니다")
+
+    for s in sectors:
+        sid = s.get("id", "<no-id>")
+        for field in ("id", "icon", "name", "status", "tagline"):
+            if not s.get(field):
+                errors.append(f"sector {sid}: 필수 필드 누락/빈값 -> {field}")
+        if s.get("status") == "active":
+            for cid in s.get("categories", []):
+                if cid != "upcoming" and cid not in cat_ids:
+                    errors.append(f"sector {sid}: 알 수 없는 category -> {cid}")
+            if len(s.get("categories", [])) < 2:
+                errors.append(f"sector {sid}: categories가 너무 적습니다")
+        if s.get("status") == "planned" and not (s.get("themes") or s.get("upcomingRef")):
+            errors.append(f"sector {sid}: 예정 테마(themes) 또는 upcomingRef가 필요합니다")
+        if s.get("status") not in ("active", "planned"):
+            errors.append(f"sector {sid}: status는 active 또는 planned여야 합니다")
+
     return errors
 
 
@@ -109,7 +145,11 @@ def main() -> int:
     OUT.write_text(js, encoding="utf-8")
 
     cats = ", ".join(f"{c['name']} {sum(1 for p in data['products'] if p['category'] == c['id'])}종" for c in data["categories"])
+    sectors = data.get("sectors") or []
+    sector_txt = " ".join(f"{s.get('name')}({s.get('status')})" for s in sectors)
     print(f"[OK] {OUT.relative_to(ROOT)} 생성 · 상품 {len(data['products'])}종 · {cats}")
+    if sector_txt:
+        print(f"     섹터 {len(sectors)}개: {sector_txt}")
     print(f"     sha256 {digest}")
     return 0
 
