@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0B0D12">
-<meta name="description" content="주구's Pick 실용 생활가전 비교샵 — 헤어드라이기·공기청정기·제습기·무선청소기·음식물처리기 실제 판매 모델의 스펙·가격·유지비를 한눈에 비교하고 조건으로 추천받는 큐레이션 페이지.">
+<meta name="description" content="주구's Pick 실용 비교샵 — 생활·가전, 디지털·스마트, 현장·차량, 여행·입학 4개 섹터 15개 카테고리 실제 판매 모델의 스펙·가격·유지비를 한눈에 비교하고 조건으로 추천받는 큐레이션 페이지.">
 <title>주구's Pick · 실용 가전 비교샵</title>
 <style>
 /* ============================================================
@@ -105,26 +105,29 @@ ul{padding:0;list-style:none}
 
 /* ---------- sector pills ---------- */
 .sectors{
-  display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;
-  padding:0 0 4px;margin:0 calc(var(--pad) * -1);padding-left:var(--pad);padding-right:var(--pad);
+  display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:5px;min-width:0;
+  padding:0 0 4px;
 }
-.sectors::-webkit-scrollbar{display:none}
 .sector{
-  flex:0 0 auto;min-height:44px;padding:0 7px;border-radius:999px;
-  display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
+  min-width:0;min-height:44px;padding:3px 2px;border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  text-align:center;white-space:nowrap;
   background:var(--card);border:1px solid var(--line);
-  color:var(--quiet);font-size:11px;font-weight:700;letter-spacing:-.03em;
+  color:var(--quiet);font-size:10.5px;font-weight:800;letter-spacing:-.03em;line-height:1.15;
   transition:background-color .15s, color .15s, border-color .15s, transform .12s;
   touch-action:manipulation;
 }
 .sector:active{transform:scale(.97)}
-.sector .sec-ic{font-size:13px;line-height:1}
-.sector .sec-n{font-size:10px;font-weight:800;color:var(--faint);margin-left:1px}
+.sector .sec-top{display:flex;align-items:center;gap:2px;min-width:0;max-width:100%}
+.sector .sec-ic{font-size:12px;line-height:1}
+.sector .sec-lb{overflow:hidden;text-overflow:clip}
+.sector .sec-n{font-size:9.5px;font-weight:800;color:var(--faint);line-height:1.1}
 @media (min-width:760px){
-  .sector{padding:0 14px;font-size:13px;gap:6px;letter-spacing:-.01em}
+  .sectors{display:flex;gap:6px;flex-wrap:wrap}
+  .sector{flex:0 0 auto;flex-direction:row;gap:6px;padding:0 14px;font-size:13px;letter-spacing:-.01em;border-radius:999px}
+  .sector .sec-top{gap:6px}
   .sector .sec-ic{font-size:15px}
   .sector .sec-n{font-size:11px;margin-left:3px}
-  .sectors{gap:6px}
 }
 .sector[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold);}
 .sector[aria-pressed="true"] .sec-n{color:var(--gold)}
@@ -149,7 +152,7 @@ ul{padding:0;list-style:none}
   background:var(--bg);
   border-bottom:1px solid var(--line);
 }
-.tabs{display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:4px;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(var(--tabcols, 6), minmax(0, 1fr));gap:4px;min-width:0}
 .tab{
   min-height:50px;padding:4px 2px;border-radius:14px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -543,7 +546,7 @@ table.cmp td.nowrap{white-space:nowrap}
   <header class="top">
     <div class="brand">
       <h1>주구<span class="apos">'</span>s Pick</h1>
-      <p class="sub">조건으로 고르는 실용 가전 비교</p>
+      <p class="sub">조건으로 고르는 실용 아이템 비교</p>
     </div>
     <button class="admin-ic" type="button" data-open-admin aria-label="제휴 링크 설정" title="제휴 링크 설정">⚙</button>
   </header>
@@ -675,8 +678,7 @@ table.cmp td.nowrap{white-space:nowrap}
   var CATS = DATA.categories || [];
   var PRODUCTS = DATA.products || [];
   var FILTERS = DATA.filters || { budget: ['가성비','중간','프리미엄'], household: ['1~2인','3~4인 가족'], focus: ['성능','가성비','저소음·유지비'], defaults: { budget: '중간', household: '3~4인 가족', focus: '성능' } };
-  var UPCOMING = DATA.upcoming || null;
-  var SECTORS = (DATA.sectors && DATA.sectors.length) ? DATA.sectors : [{ id: 'life', icon: '🏠', name: '생활·가전', status: 'active', tagline: '', categories: [] }];
+  var SECTORS = (DATA.sectors && DATA.sectors.length) ? DATA.sectors : [{ id: 'life', icon: '🏠', name: '생활·가전', status: 'active', tagline: '', categories: CATS.map(function(c){ return c.id; }) }];
 
   var CAT_BY_ID = {};
   CATS.forEach(function(c){ CAT_BY_ID[c.id] = c; });
@@ -685,16 +687,24 @@ table.cmp td.nowrap{white-space:nowrap}
   var SECTOR_BY_ID = {};
   SECTORS.forEach(function(s){ SECTOR_BY_ID[s.id] = s; });
 
-  /* 카테고리 아이콘 + 짧은 라벨 (앱형 아이콘 바) */
+  /* 카테고리 아이콘 + 짧은 라벨 (앱형 아이콘 바) — 15개 카테고리 */
   var CAT_UI = {
-    hair:   { icon: '💨', short: '드라이기' },
-    air:    { icon: '🌀', short: '공기청정' },
-    dehum:  { icon: '💧', short: '제습기' },
-    vacuum: { icon: '🧹', short: '청소기' },
-    food:   { icon: '🍃', short: '음식물' }
+    hair:     { icon: '💨', short: '드라이기' },
+    air:      { icon: '🌀', short: '공기청정' },
+    dehum:    { icon: '💧', short: '제습기' },
+    vacuum:   { icon: '🧹', short: '청소기' },
+    robot:    { icon: '🤖', short: '로봇청소' },
+    humidair: { icon: '🌬️', short: '가습·서큘' },
+    laptop:   { icon: '💻', short: '노트북' },
+    monitor:  { icon: '🖥️', short: '모니터' },
+    audio:    { icon: '🎧', short: '이어폰' },
+    safety:   { icon: '🦺', short: '안전용품' },
+    tools:    { icon: '📏', short: '측정·공구' },
+    car:      { icon: '🚗', short: '블랙박스' },
+    luggage:  { icon: '🧳', short: '캐리어' },
+    school:   { icon: '🎒', short: '책가방' },
+    charging: { icon: '🔌', short: '충전기' }
   };
-  var UPCOMING_ICON = '✈️';
-  var UPCOMING_SHORT = '여행·입학';
 
   var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ESC_MAP[c]; }); }
@@ -739,6 +749,12 @@ table.cmp td.nowrap{white-space:nowrap}
     return f;
   }
 
+  /* 섹터에 속한 카테고리 목록 */
+  function sectorCats(sid){
+    var s = SECTOR_BY_ID[sid] || SECTORS[0];
+    return (s.categories || []).filter(function(id){ return !!CAT_BY_ID[id]; });
+  }
+
   var state = {
     sector: (function(){
       var s = ssGet(SS_SECTOR);
@@ -746,9 +762,13 @@ table.cmp td.nowrap{white-space:nowrap}
     })(),
     tab: (function(){
       var t = ssGet(SS_TAB);
-      if (t === 'upcoming' && UPCOMING) return 'upcoming';
-      if (t && CAT_BY_ID[t]) return t;
-      return CATS[0] ? CATS[0].id : 'upcoming';
+      var firstSector = (function(){
+        var s = ssGet(SS_SECTOR);
+        return (s && SECTOR_BY_ID[s]) ? s : 'life';
+      })();
+      var list = sectorCats(firstSector);
+      if (t && list.indexOf(t) >= 0) return t;
+      return list[0] || (CATS[0] ? CATS[0].id : '');
     })(),
     filters: loadFilters(),
     adminOpen: false,
@@ -862,32 +882,32 @@ table.cmp td.nowrap{white-space:nowrap}
     if (!el) return;
     el.innerHTML = SECTORS.map(function(s){
       var on = state.sector === s.id;
-      var n = s.status === 'active' ? '<span class="sec-n">' + (PRODUCTS.length + '종') + '</span>' : '';
-      return '<button class="sector" type="button" data-sector="' + esc(s.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span class="sec-ic" aria-hidden="true">' + esc(s.icon || '•') + '</span>' +
-        '<span class="sec-lb">' + esc(s.name) + '</span>' + n +
+      var cnt = sectorCats(s.id).length;
+      var n = '<span class="sec-n" aria-hidden="true">' + cnt + '</span>';
+      return '<button class="sector" type="button" data-sector="' + esc(s.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(s.name) + ' 섹터, 카테고리 ' + cnt + '개">' +
+        '<span class="sec-top"><span class="sec-ic" aria-hidden="true">' + esc(s.icon || '•') + '</span>' +
+        '<span class="sec-lb">' + esc(s.name) + '</span></span>' + n +
       '</button>';
     }).join('');
   }
 
   function renderTabs(){
-    var html = CATS.map(function(c){
+    var list = sectorCats(state.sector);
+    var tabsEl = document.getElementById('tabs');
+    if (tabsEl) tabsEl.style.setProperty('--tabcols', String(Math.max(1, list.length)));
+    var html = list.map(function(cid){
+      var c = CAT_BY_ID[cid];
       var sel = state.tab === c.id;
       var ui = CAT_UI[c.id] || { icon: '•', short: c.name };
       return '<button class="tab" type="button" role="tab" id="tab-' + esc(c.id) + '" data-tab="' + esc(c.id) + '" aria-selected="' + (sel ? 'true' : 'false') + '" aria-controls="main">' +
         '<span class="tab-ic" aria-hidden="true">' + ui.icon + '</span><span class="tab-lb">' + esc(ui.short) + '</span></button>';
     }).join('');
-    if (UPCOMING) {
-      var selU = state.tab === 'upcoming';
-      html += '<button class="tab" type="button" role="tab" id="tab-upcoming" data-tab="upcoming" aria-selected="' + (selU ? 'true' : 'false') + '" aria-controls="main">' +
-        '<span class="tab-ic" aria-hidden="true">' + UPCOMING_ICON + '</span><span class="tab-lb">' + UPCOMING_SHORT + '</span></button>';
-    }
-    document.getElementById('tabs').innerHTML = html;
+    if (tabsEl) tabsEl.innerHTML = html;
   }
 
   function updateChrome(){
     var tabsBar = document.getElementById('tabsBar');
-    if (tabsBar) tabsBar.hidden = state.sector !== 'life';
+    if (tabsBar) tabsBar.hidden = false;
   }
 
   /* ============================================================
@@ -1014,7 +1034,12 @@ table.cmp td.nowrap{white-space:nowrap}
     [/PM2\.5|PM1\.0|PM10/, '초미세먼지'],
     [/BLDC/, '전자식 모터'],
     [/인버터/, '속도조절 모터'],
-    [/dB/, '소리 크기']
+    [/dB/, '소리 크기'],
+    [/mAh/, '배터리 용량'],
+    [/Wh\b/, '배터리 전력량'],
+    [/PSI/, '공기압 단위'],
+    [/True-RMS/, '실효값 측정'],
+    [/PPS|PD\b/, '고속충전 규격']
   ];
   function plainHint(text){
     for (var i = 0; i < TERM_HINTS.length; i++) { if (TERM_HINTS[i][0].test(text)) return TERM_HINTS[i][1]; }
@@ -1031,7 +1056,14 @@ table.cmp td.nowrap{white-space:nowrap}
     ['W · kWh', '전력 사용량 — 낮을수록 전기료가 적습니다'],
     ['㎡', '사용할 수 있는 면적(1평 ≈ 3.3㎡)'],
     ['H13 · 3-in-1', '미세먼지를 걸러내는 필터 등급·구성'],
-    ['UV', '자외선 살균']
+    ['UV', '자외선 살균'],
+    ['mAh · Wh', '배터리 용량 — Wh가 클수록 오래 씁니다'],
+    ['IP57 · IP68', '먼지·물 침투를 막는 보호 등급'],
+    ['PSI · bar', '타이어 공기압 단위 (1bar ≈ 14.5psi)'],
+    ['PPS · PD', '노트북·폰을 빠르게 충전하는 규격'],
+    ['True-RMS', '실제 파형을 반영한 정확한 전압·전류 측정값'],
+    ['TSA 잠금', '공항 보안 검색에서 열 수 있는 여행가방 자물쇠'],
+    ['Pa', '흡입력(진공도) 단위 — 숫자가 클수록 강함']
   ];
 
   function buildGlossary(){
@@ -1101,64 +1133,14 @@ table.cmp td.nowrap{white-space:nowrap}
       '<section class="cards" aria-label="' + esc(cat.name) + ' 상품 카드">' + products.map(function(p){ return buildCard(p, rankMap[p.id]); }).join('') + '</section>';
   }
 
-  function renderUpcoming(){
-    if (!UPCOMING) return;
-    var groups = (UPCOMING.groups || []).map(function(g){
-      return '<div class="soon-group"><h4>' + esc(g.title) + '</h4><p class="when">' + esc(g.when) + '</p><ul>' +
-        (g.items || []).map(function(it){ return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>';
-    }).join('');
-    mainEl.innerHTML =
-      '<div class="cat-head">' +
-        '<div class="cat-title"><h2>' + esc(UPCOMING.name) + '</h2><span class="count">' + esc(UPCOMING.status || '준비 중') + '</span></div>' +
-        '<p class="cat-tagline">가격·재고가 확인된 실존 상품만 수록해 다음 단계에서 추가됩니다.</p>' +
-      '</div>' +
-      '<section class="card soon-card">' +
-        '<span class="soon-badge">' + esc(UPCOMING.status || '준비 중') + '</span>' +
-        '<h3>' + esc(UPCOMING.headline || '') + '</h3>' +
-        '<p class="soon-desc">' + esc(UPCOMING.description || '') + '</p>' +
-        '<div class="soon-groups">' + groups + '</div>' +
-        '<p class="soon-note">' + esc(UPCOMING.note || '') + '</p>' +
-      '</section>';
-  }
-
-  function renderSector(sid){
-    var s = SECTOR_BY_ID[sid];
-    if (!s) return;
-    var themes = [];
-    if (s.upcomingRef === 'upcoming' && UPCOMING) {
-      themes = (UPCOMING.groups || []).map(function(g){ return { title: g.title, when: g.when, items: g.items || [] }; });
-    } else if (s.themes) {
-      themes = s.themes;
-    }
-    var themeHtml = themes.map(function(t){
-      return '<div class="soon-group"><h4>' + esc(t.title) + '</h4>' +
-        (t.when ? '<p class="when">' + esc(t.when) + '</p>' : '') +
-        '<ul>' + (t.items || []).map(function(it){ return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>';
-    }).join('');
-    var dir = (s.direction && s.direction.length)
-      ? '<div class="sector-dir"><h4>블로그·제휴 확장 방향</h4><ul>' + s.direction.map(function(d){ return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>'
-      : '';
-
-    mainEl.innerHTML =
-      '<div class="cat-head">' +
-        '<div class="cat-title"><h2>' + esc((s.icon || '') + ' ' + s.name) + '</h2></div>' +
-        '<p class="cat-tagline">' + esc(s.tagline || '') + '</p>' +
-      '</div>' +
-      '<section class="card sector-card">' +
-        (s.status === 'planned' ? '<span class="soon-badge">준비 중</span>' : '') +
-        '<h3>' + esc(s.headline || s.name) + '</h3>' +
-        '<p class="soon-desc">' + esc(s.description || '') + '</p>' +
-        (themeHtml ? '<div class="soon-groups">' + themeHtml + '</div>' : '') +
-        dir +
-        '<p class="soon-note">' + esc(s.note || '') + '</p>' +
-        (sid !== 'life' ? '<button class="btn cta" type="button" data-sector="life">🏠 생활·가전 비교 보러 가기</button>' : '') +
-      '</section>';
-  }
-
   function renderMain(){
-    if (state.sector !== 'life') { renderSector(state.sector); return; }
-    if (state.tab === 'upcoming') renderUpcoming();
-    else renderCategory(state.tab);
+    var list = sectorCats(state.sector);
+    if (list.indexOf(state.tab) < 0) {
+      state.tab = list[0] || (CATS[0] ? CATS[0].id : '');
+      ssSet(SS_TAB, state.tab);
+      renderTabs();
+    }
+    renderCategory(state.tab);
   }
 
   function render(){
@@ -1209,7 +1191,7 @@ table.cmp td.nowrap{white-space:nowrap}
     var cat = CAT_BY_ID[catId];
     var products = PRODUCTS.filter(function(p){ return p.category === catId; });
     var lines = [];
-    lines.push('[주구\'s Pick — 실용 가전 비교] ' + cat.name + ' ' + products.length + '종 한눈에 비교 (' + (META.updatedAt || '') + ' 기준)');
+    lines.push('[주구\'s Pick — 실용 아이템 비교] ' + cat.name + ' ' + products.length + '종 한눈에 비교 (' + (META.updatedAt || '') + ' 기준)');
     lines.push('한 줄 기준: ' + cat.tagline);
     lines.push('');
     products.forEach(function(p, i){
@@ -1308,7 +1290,13 @@ table.cmp td.nowrap{white-space:nowrap}
     if (!SECTOR_BY_ID[id]) id = 'life';
     state.sector = id;
     ssSet(SS_SECTOR, id);
+    var list = sectorCats(id);
+    if (list.indexOf(state.tab) < 0) {
+      state.tab = list[0] || (CATS[0] ? CATS[0].id : '');
+      ssSet(SS_TAB, state.tab);
+    }
     renderSectorBar();
+    renderTabs();
     updateChrome();
     renderMain();
     renderHeadMeta();
@@ -1317,9 +1305,9 @@ table.cmp td.nowrap{white-space:nowrap}
 
   function navTo(target){
     if (target === 'share') { sharePage(); return; }
-    if (state.sector !== 'life') setSector('life');
-    if (state.tab === 'upcoming' || !CAT_BY_ID[state.tab]) {
-      state.tab = CATS[0] ? CATS[0].id : state.tab;
+    var list = sectorCats(state.sector);
+    if (list.indexOf(state.tab) < 0) {
+      state.tab = list[0] || (CATS[0] ? CATS[0].id : '');
       ssSet(SS_TAB, state.tab);
       renderTabs();
       renderCategory(state.tab);
@@ -1349,12 +1337,14 @@ table.cmp td.nowrap{white-space:nowrap}
     /* 탭 */
     if (t.hasAttribute('data-tab')) {
       var tab = t.getAttribute('data-tab');
-      state.tab = tab;
-      ssSet(SS_TAB, tab);
-      renderTabs();
-      if (tab === 'upcoming') renderUpcoming(); else renderCategory(tab);
-      renderHeadMeta();
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (CAT_BY_ID[tab]) {
+        state.tab = tab;
+        ssSet(SS_TAB, tab);
+        renderTabs();
+        renderCategory(tab);
+        renderHeadMeta();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
       return;
     }
 
@@ -1366,7 +1356,7 @@ table.cmp td.nowrap{white-space:nowrap}
         state.filters[g] = v;
         saveFilters();
         renderTabs();
-        if (state.tab !== 'upcoming') renderCategory(state.tab);
+        renderCategory(state.tab);
         renderHeadMeta();
       }
       return;
@@ -1377,7 +1367,7 @@ table.cmp td.nowrap{white-space:nowrap}
       state.filters = { budget: DEFAULTS.budget, household: DEFAULTS.household, focus: DEFAULTS.focus };
       saveFilters();
       renderTabs();
-      if (state.tab !== 'upcoming') renderCategory(state.tab);
+      renderCategory(state.tab);
       renderHeadMeta();
       showToast('조건을 초기화했습니다');
       return;

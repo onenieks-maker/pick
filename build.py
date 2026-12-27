@@ -101,6 +101,7 @@ def validate_sectors(data: dict) -> list[str]:
     if "life" not in ids:
         errors.append("sector 'life'(생활·가전)가 없습니다")
 
+    covered: dict[str, int] = {cid: 0 for cid in cat_ids}
     for s in sectors:
         sid = s.get("id", "<no-id>")
         for field in ("id", "icon", "name", "status", "tagline"):
@@ -108,14 +109,23 @@ def validate_sectors(data: dict) -> list[str]:
                 errors.append(f"sector {sid}: 필수 필드 누락/빈값 -> {field}")
         if s.get("status") == "active":
             for cid in s.get("categories", []):
-                if cid != "upcoming" and cid not in cat_ids:
+                if cid not in cat_ids:
                     errors.append(f"sector {sid}: 알 수 없는 category -> {cid}")
+                else:
+                    covered[cid] += 1
             if len(s.get("categories", [])) < 2:
                 errors.append(f"sector {sid}: categories가 너무 적습니다")
         if s.get("status") == "planned" and not (s.get("themes") or s.get("upcomingRef")):
             errors.append(f"sector {sid}: 예정 테마(themes) 또는 upcomingRef가 필요합니다")
         if s.get("status") not in ("active", "planned"):
             errors.append(f"sector {sid}: status는 active 또는 planned여야 합니다")
+
+    # 모든 카테고리는 활성 섹터에 정확히 한 번씩 속해야 합니다.
+    for cid, n in covered.items():
+        if n == 0:
+            errors.append(f"category {cid}: 어느 활성 섹터에도 속하지 않습니다")
+        elif n > 1:
+            errors.append(f"category {cid}: 여러 섹터에 중복 배정({n}회)")
 
     return errors
 
