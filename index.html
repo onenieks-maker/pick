@@ -257,8 +257,10 @@ ul{padding:0;list-style:none}
 .hero-pro{margin-top:8px;font-size:12.5px;line-height:1.4;color:var(--ink);display:flex;gap:6px;align-items:flex-start}
 .hero-pro .tag-ch{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--emerald);border:1px solid rgb(110 214 176 / .45);border-radius:999px;padding:1px 6px;line-height:1.4}
 .hero-actions{display:grid;grid-template-columns:1.45fr 1fr;gap:6px;margin-top:8px}
+.hero-actions.single{grid-template-columns:1fr}
 .hero-actions .btn{min-height:48px;font-size:15px;padding:0 8px}
 .hero-actions .btn.ghost{min-height:48px;font-size:13px;padding:0 6px}
+.partner-pill{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:var(--gold);color:var(--gold-ink);font-size:11.5px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
 @media (max-width:339px){
   .hero-actions{grid-template-columns:1fr}
 }
@@ -372,6 +374,7 @@ table.cmp td.nowrap{white-space:nowrap}
 .tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--fill);color:var(--quiet);white-space:nowrap}
 .tag.tier{background:var(--fill-2);color:var(--ink)}
 .tag.position{background:var(--gold-soft);color:var(--gold)}
+.tag.partner{background:var(--gold);color:var(--gold-ink);font-weight:800}
 .pname{font-size:18px;font-weight:800;letter-spacing:-.015em;line-height:1.3;text-wrap:balance;color:var(--white)}
 .pbrand{font-size:12px;color:var(--quiet);margin-top:2px}
 .pprice-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -398,8 +401,11 @@ table.cmp td.nowrap{white-space:nowrap}
 .actions{display:grid;gap:6px;margin-top:auto}
 .actions .btn.cta{width:100%;min-height:48px;font-size:15px}
 .actions-sub{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.actions-sub.single{grid-template-columns:1fr}
 .actions-sub .btn{width:100%}
 .link-note{font-size:10.5px;color:var(--faint);line-height:1.4}
+.link-note.is-partner{color:var(--gold);font-weight:700}
+.btn.cta.partner-cta{background:linear-gradient(180deg, var(--gold-hi), var(--gold));box-shadow:0 0 0 1px rgb(245 222 172 / .55), 0 8px 24px rgb(231 201 138 / .34)}
 
 /* ---------- upcoming & sector ---------- */
 .soon-card{margin-top:12px;display:grid;gap:12px}
@@ -592,7 +598,7 @@ table.cmp td.nowrap{white-space:nowrap}
     <div class="sheet-head">
       <div>
         <h2 id="adminTitle">🔗 제휴 링크 설정</h2>
-        <p class="sheet-sub">쿠팡 파트너스·네이버 커넥트 URL을 상품별로 붙여넣고 저장하세요. 미입력 상품은 자동으로 해당 모델의 쿠팡·네이버 검색 링크로 연결됩니다.</p>
+        <p class="sheet-sub">쿠팡 파트너스·네이버 커넥트 URL을 상품별로 붙여넣고 저장하세요. 파트너스 링크가 없는 상품은 ‘네이버 최저가 검색’으로 연결됩니다. 5개 상품은 파트너스 링크가 기본 연결되어 있습니다.</p>
       </div>
       <button class="icon-btn" id="adminClose" type="button" aria-label="닫기">✕</button>
     </div>
@@ -632,7 +638,7 @@ table.cmp td.nowrap{white-space:nowrap}
         <div class="admin-row">
           <div>
             <b>상품별 제휴 링크</b>
-            <p class="admin-help">연결 <span id="affCount">0</span> / <span id="affTotal">0</span> · 저장 버튼을 누르면 이 브라우저(localStorage)에 값이 남습니다.</p>
+            <p class="admin-help">연결 <span id="affCount">0</span> / <span id="affTotal">0</span> · 저장 버튼을 누르면 이 브라우저(localStorage)에 값이 남습니다. 기본 파트너스 링크가 있는 상품은 비워 두면 그 링크를 쓰고, 입력하면 이 브라우저 값이 우선합니다.</p>
           </div>
           <button id="saveAllBtn" class="btn" type="button">전체 저장</button>
         </div>
@@ -702,7 +708,7 @@ table.cmp td.nowrap{white-space:nowrap}
     tools:    { icon: '📏', short: '측정·공구' },
     car:      { icon: '🚗', short: '블랙박스' },
     luggage:  { icon: '🧳', short: '캐리어' },
-    school:   { icon: '🎒', short: '책가방' },
+    school:   { icon: '🎒', short: '초등·선물' },
     charging: { icon: '🔌', short: '충전기' }
   };
 
@@ -780,20 +786,61 @@ table.cmp td.nowrap{white-space:nowrap}
   /* ============================================================
      2. 링크 해석 & 유지비/점수
      ============================================================ */
+  /* 링크 우선순위: 관리자 입력(localStorage) → 상품 데이터 기본 파트너스 링크(links.coupang 등) → 최저가 검색 폴백.
+     쿠팡 /np/search는 Akamai 보안이 403("요청하신 페이지의 사용권한이 없습니다")으로 막기 때문에
+     폴백에는 쓰지 않고, 어디서나 열리는 네이버 검색(쇼핑 탭)으로 보냅니다. */
+  var SEARCH_FALLBACK_URL = 'https://search.naver.com/search.naver?where=shopping&query=';
+
+  function fallbackSearchUrl(p){
+    var q = encodeURIComponent(p.searchQuery || (p.brand + ' ' + p.name + ' ' + p.model));
+    return SEARCH_FALLBACK_URL + q;
+  }
+
   function resolveLink(p, ch){
     var saved = String(lsGet(affKey(ch, p.id)) || '').trim();
-    if (saved && validHttp(saved)) return { url: saved, custom: true };
-    var q = encodeURIComponent(p.searchQuery || (p.brand + ' ' + p.name + ' ' + p.model));
-    var url = ch === 'coupang'
-      ? 'https://www.coupang.com/np/search?q=' + q
-      : 'https://search.shopping.naver.com/search/all?query=' + q;
-    return { url: url, custom: false };
+    if (saved && validHttp(saved)) return { url: saved, partner: true, custom: true, source: 'saved' };
+    var builtin = String((p.links && p.links[ch]) || '').trim();
+    if (builtin && validHttp(builtin)) return { url: builtin, partner: true, custom: true, source: 'builtin' };
+    return { url: fallbackSearchUrl(p), partner: false, custom: false, source: 'fallback' };
+  }
+
+  /* 상품 하나의 대표 버튼(파트너스 바로가기 / 네이버 최저가 검색)과 보조 버튼 구성을 돌려준다. */
+  function offerInfo(p){
+    var c = resolveLink(p, 'coupang');
+    var n = resolveLink(p, 'naver');
+    if (c.partner) {
+      return {
+        primary: { ch: 'coupang', url: c.url, label: '파트너스 바로가기', partner: true, cls: 'btn cta partner-cta' },
+        secondary: { ch: 'naver', url: n.url, label: n.partner ? '네이버 제휴 바로가기' : '네이버에서 보기', partner: n.partner, cls: 'btn ghost' },
+        hasPartner: true
+      };
+    }
+    if (n.partner) {
+      return {
+        primary: { ch: 'naver', url: n.url, label: '네이버 제휴 바로가기', partner: true, cls: 'btn cta partner-cta' },
+        secondary: { ch: 'coupang', url: c.url, label: '최저가 비교 검색', partner: false, cls: 'btn ghost' },
+        hasPartner: true
+      };
+    }
+    return {
+      primary: { ch: 'naver', url: n.url, label: '네이버 최저가 검색', partner: false, cls: 'btn cta' },
+      secondary: null,
+      hasPartner: false
+    };
+  }
+
+  function buyAnchorHtml(p, btn){
+    if (!btn) return '';
+    return '<a class="' + btn.cls + '" data-buy="' + btn.ch + '" data-pid="' + esc(p.id) + '"' +
+      (btn.partner ? ' data-partner="1"' : '') +
+      ' href="' + esc(btn.url) + '" target="_blank" rel="noopener noreferrer">' + esc(btn.label) + '</a>';
   }
 
   function linkNoteText(p){
-    var c = resolveLink(p, 'coupang');
-    var n = resolveLink(p, 'naver');
-    return '쿠팡 ' + (c.custom ? '제휴 링크' : '검색 링크') + ' · 네이버 ' + (n.custom ? '제휴 링크' : '검색 링크');
+    var o = offerInfo(p);
+    if (o.primary.ch === 'coupang' && o.primary.partner) return '쿠팡 파트너스 제휴 링크 연결됨 · 구매 시 일정 수수료를 받습니다';
+    if (o.primary.ch === 'naver' && o.primary.partner) return '네이버 커넥트 제휴 링크 연결됨 · 구매 시 일정 수수료를 받습니다';
+    return '쿠팡 파트너스 링크 준비 중 · 네이버 최저가 검색으로 연결';
   }
 
   function scoreProduct(p, f){
@@ -864,8 +911,8 @@ table.cmp td.nowrap{white-space:nowrap}
     var total = PRODUCTS.length * 2;
     var n = 0;
     PRODUCTS.forEach(function(p){
-      if (resolveLink(p, 'coupang').custom) n++;
-      if (resolveLink(p, 'naver').custom) n++;
+      if (resolveLink(p, 'coupang').partner) n++;
+      if (resolveLink(p, 'naver').partner) n++;
     });
     el.textContent = '제휴 링크 ' + n + '/' + total + ' 연결';
   }
@@ -935,22 +982,22 @@ table.cmp td.nowrap{white-space:nowrap}
   function buildHero(x, cat){
     var p = x.p;
     var f = state.filters;
-    var c = resolveLink(p, 'coupang');
-    var n = resolveLink(p, 'naver');
+    var offer = offerInfo(p);
     var facts = heroFacts(p, cat);
     return '<article class="hero" aria-label="1위 추천">' +
       '<div class="hero-head">' +
         '<span class="hero-badge">1위 추천</span>' +
-        '<span class="hero-cond">' + esc(f.budget) + ' 예산 · ' + esc(f.household) + ' · ' + esc(f.focus) + ' 우선</span>' +
+        (offer.hasPartner ? '<span class="partner-pill">파트너스</span>' : '') +
+        '<span class="hero-cond">' + esc(f.budget) + ' · ' + esc(f.household) + ' · ' + esc(f.focus) + '</span>' +
         '<span class="hero-score">' + x.total + '<small>점</small></span>' +
       '</div>' +
       '<h3 class="hero-name">' + esc(p.brand) + ' ' + esc(p.name) + '</h3>' +
       '<p class="hero-brand">' + esc(p.model) + ' · ' + esc(p.position) + '</p>' +
       '<p class="hero-line">' + esc(p.tagline) + '</p>' +
       '<div class="hero-price"><span class="hero-price-val">' + esc(p.priceText) + '</span><span class="hero-price-note">' + esc(p.priceNote) + '</span></div>' +
-      '<div class="hero-actions">' +
-        '<a class="btn cta" data-buy="coupang" data-pid="' + esc(p.id) + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">쿠팡에서 최저가 보기</a>' +
-        '<a class="btn ghost" data-buy="naver" data-pid="' + esc(p.id) + '" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">네이버에서 보기</a>' +
+      '<div class="hero-actions' + (offer.secondary ? '' : ' single') + '">' +
+        buyAnchorHtml(p, offer.primary) +
+        buyAnchorHtml(p, offer.secondary) +
       '</div>' +
       '<dl class="hero-facts">' + facts.map(function(fc){
         return '<div class="fact"><dt>' + esc(fc.k) + '</dt><dd>' + esc(fc.v) + '</dd></div>';
@@ -1076,13 +1123,13 @@ table.cmp td.nowrap{white-space:nowrap}
   }
 
   function buildCard(p, rank){
-    var c = resolveLink(p, 'coupang');
-    var n = resolveLink(p, 'naver');
+    var offer = offerInfo(p);
     return '<article class="card pcard' + (rank ? ' ranked r' + rank : '') + '" id="p-' + esc(p.id) + '" data-pid="' + esc(p.id) + '">' +
       '<div class="pcard-top">' +
         (rank ? '<span class="rank-pill r' + rank + '">' + rank + '순위 추천</span>' : '') +
         '<span class="tag tier">' + esc(p.tier) + '</span>' +
         '<span class="tag position">' + esc(p.position) + '</span>' +
+        (offer.hasPartner ? '<span class="tag partner">파트너스</span>' : '') +
       '</div>' +
       '<div>' +
         '<h3 class="pname">' + esc(p.name) + '</h3>' +
@@ -1102,12 +1149,12 @@ table.cmp td.nowrap{white-space:nowrap}
         '<div class="con"><h4>아쉬운 점</h4><ul>' + p.cons.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
       '</div>' +
       '<div class="actions">' +
-        '<a class="btn cta" data-buy="coupang" data-pid="' + esc(p.id) + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">쿠팡에서 최저가 보기</a>' +
-        '<div class="actions-sub">' +
-          '<a class="btn ghost" data-buy="naver" data-pid="' + esc(p.id) + '" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">네이버에서 보기</a>' +
+        buyAnchorHtml(p, offer.primary) +
+        '<div class="actions-sub' + (offer.secondary ? '' : ' single') + '">' +
+          buyAnchorHtml(p, offer.secondary) +
           '<button class="btn ghost" type="button" data-copy-product="' + esc(p.id) + '">📋 요약 복사</button>' +
         '</div>' +
-        '<span class="link-note" data-linknote="' + esc(p.id) + '">' + esc(linkNoteText(p)) + '</span>' +
+        '<span class="link-note' + (offer.primary.partner ? ' is-partner' : '') + '" data-linknote="' + esc(p.id) + '">' + esc(linkNoteText(p)) + '</span>' +
       '</div>' +
     '</article>';
   }
@@ -1173,8 +1220,16 @@ table.cmp td.nowrap{white-space:nowrap}
     lines.push('👎 아쉬운 점');
     p.cons.forEach(function(t){ lines.push('- ' + t); });
     lines.push('');
-    lines.push('🔗 쿠팡: ' + resolveLink(p, 'coupang').url);
-    lines.push('🔗 네이버: ' + resolveLink(p, 'naver').url);
+    var cLink = resolveLink(p, 'coupang');
+    var nLink = resolveLink(p, 'naver');
+    if (cLink.partner) {
+      lines.push('🔗 쿠팡 파트너스: ' + cLink.url);
+      lines.push('🔗 네이버: ' + nLink.url);
+    } else if (nLink.partner) {
+      lines.push('🔗 네이버 제휴: ' + nLink.url);
+    } else {
+      lines.push('🔗 최저가 검색(네이버): ' + nLink.url);
+    }
     lines.push('📌 비교표 전체 → ' + siteUrl());
     lines.push('※ 가격은 ' + (META.updatedAt || '') + ' 기준이며 변동될 수 있습니다.');
     lines.push('');
@@ -1200,7 +1255,7 @@ table.cmp td.nowrap{white-space:nowrap}
       lines.push('   · 유지비: ' + p.upkeep);
       lines.push('   · 장점: ' + p.pros.join(' / '));
       lines.push('   · 아쉬운 점: ' + p.cons.join(' / '));
-      lines.push('   · 링크: ' + resolveLink(p, 'coupang').url);
+      lines.push('   · 링크: ' + (resolveLink(p, 'coupang').partner ? resolveLink(p, 'coupang').url : resolveLink(p, 'naver').url));
     });
     lines.push('');
     lines.push('📌 전체 비교표·조건 추천 → ' + siteUrl());
@@ -1430,13 +1485,14 @@ table.cmp td.nowrap{white-space:nowrap}
     CATS.forEach(function(cat){
       html += '<div class="aff-group-title">' + esc(cat.name) + '</div>';
       PRODUCTS.filter(function(p){ return p.category === cat.id; }).forEach(function(p){
+        var hasBuiltin = !!(p.links && validHttp(p.links.coupang || ''));
         html += '<div class="aff-row" data-aff-row="' + esc(p.id) + '">' +
           '<div class="aff-top">' +
             '<div class="aff-name">' + esc(p.brand) + ' ' + esc(p.name) + '<span>' + esc(p.model) + '</span></div>' +
             '<span class="aff-state" data-aff-state="' + esc(p.id) + '">미입력</span>' +
           '</div>' +
           '<label class="aff-field"><span>쿠팡 파트너스 URL</span>' +
-            '<input class="field" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://link.coupang.com/a/..." data-aff-input="coupang" data-pid="' + esc(p.id) + '">' +
+            '<input class="field" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="' + (hasBuiltin ? '기본 파트너스 링크 사용 중 — 바꾸려면 붙여넣기' : 'https://link.coupang.com/a/...') + '" data-aff-input="coupang" data-pid="' + esc(p.id) + '">' +
           '</label>' +
           '<label class="aff-field"><span>네이버 커넥트 URL</span>' +
             '<input class="field" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://naver.me/..." data-aff-input="naver" data-pid="' + esc(p.id) + '">' +
@@ -1482,11 +1538,18 @@ table.cmp td.nowrap{white-space:nowrap}
   }
 
   function updateAffRowState(pid){
+    var p = PRODUCT_BY_ID[pid];
+    if (!p) return;
     var n = 0;
-    ['coupang', 'naver'].forEach(function(ch){ if (resolveLink(PRODUCT_BY_ID[pid], ch).custom) n++; });
+    ['coupang', 'naver'].forEach(function(ch){ if (resolveLink(p, ch).partner) n++; });
     var el = affList.querySelector('[data-aff-state="' + pid + '"]');
     if (el) {
-      el.textContent = n === 0 ? '미입력 (검색 링크 사용)' : '제휴 ' + n + '/2 연결됨';
+      var c = resolveLink(p, 'coupang');
+      var text;
+      if (c.source === 'builtin') text = '파트너스 연결됨(기본)';
+      else if (n > 0) text = '제휴 ' + n + '/2 연결됨';
+      else text = '미입력 (검색 링크 사용)';
+      el.textContent = text;
       el.classList.toggle('ok', n > 0);
     }
   }
@@ -1494,26 +1557,22 @@ table.cmp td.nowrap{white-space:nowrap}
   function updateAffCount(){
     var n = 0;
     PRODUCTS.forEach(function(p){
-      if (resolveLink(p, 'coupang').custom) n++;
-      if (resolveLink(p, 'naver').custom) n++;
+      if (resolveLink(p, 'coupang').partner) n++;
+      if (resolveLink(p, 'naver').partner) n++;
     });
     var el = document.getElementById('affCount');
     if (el) el.textContent = String(n);
     updateFootAffCount();
   }
 
+  /* 제휴 링크 저장·비우기 직후: 현재 보고 있는 카테고리면 다시 그려서 버튼·배지·안내 문구를 한번에 맞춘다. */
   function refreshProductLinks(pid){
     var p = PRODUCT_BY_ID[pid];
     if (!p) return;
-    var c = resolveLink(p, 'coupang');
-    var n = resolveLink(p, 'naver');
-    ['coupang', 'naver'].forEach(function(ch){
-      var url = ch === 'coupang' ? c.url : n.url;
-      var anchors = mainEl.querySelectorAll('a[data-buy="' + ch + '"][data-pid="' + pid + '"]');
-      for (var i = 0; i < anchors.length; i++) anchors[i].setAttribute('href', url);
-    });
-    var notes = mainEl.querySelectorAll('[data-linknote="' + pid + '"]');
-    for (var j = 0; j < notes.length; j++) notes[j].textContent = linkNoteText(p);
+    if (state.tab === p.category) {
+      renderCategory(state.tab);
+      renderHeadMeta();
+    }
   }
 
   function saveAffRow(pid, silent){
@@ -1544,7 +1603,7 @@ table.cmp td.nowrap{white-space:nowrap}
     updateAffRowState(pid);
     updateAffCount();
     refreshProductLinks(pid);
-    showToast('지우고 검색 링크로 되돌렸습니다');
+    showToast('지웠습니다 · 기본 링크 또는 검색 링크로 되돌렸습니다');
   }
 
   function saveAllAff(){

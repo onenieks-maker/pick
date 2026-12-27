@@ -74,6 +74,17 @@ def validate(data: dict) -> list[str]:
         if p.get("tier") not in p.get("tiers", []):
             errors.append(f"{pid}: 대표 tier '{p.get('tier')}' 가 tiers 배열에 없음")
 
+        # 기본 파트너스 링크(선택 필드) — 있으면 http(s) URL 이어야 하고 채널은 coupang/naver 만 허용
+        links = p.get("links") or {}
+        if not isinstance(links, dict):
+            errors.append(f"{pid}: links는 객체여야 합니다")
+        else:
+            for ch, u in links.items():
+                if ch not in ("coupang", "naver"):
+                    errors.append(f"{pid}: 알 수 없는 links 채널 -> {ch}")
+                if not isinstance(u, str) or not u.startswith(("https://", "http://")):
+                    errors.append(f"{pid}: links.{ch} URL 형식 오류 -> {u!r}")
+
     for cid, n in per_cat.items():
         if n < 3:
             errors.append(f"카테고리 {cid}: 상품 {n}개 (최소 3개 필요)")

@@ -1,8 +1,8 @@
 /* 자동 생성 파일 — 직접 고치지 말고 data/products.json을 고친 뒤 `python3 build.py`를 실행하세요 */
-/* source-sha256: 49abd293ff05 */
+/* source-sha256: 8494676e0977 */
 window.JUGU_PICK_DATA = {
   "meta": {
-    "version": "3.0.0",
+    "version": "3.1.0",
     "updatedAt": "2026-12-27",
     "priceBasis": "2026년 12월 27일 온라인 최저가·판매가 기준",
     "siteUrl": "https://onenieks-maker.github.io/pick/",
@@ -13,7 +13,8 @@ window.JUGU_PICK_DATA = {
     "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
     "disclosureSub": "일부 링크는 네이버 쇼핑 커넥트 등 제휴 링크이며, 구매 시 일정액의 수수료를 받을 수 있습니다.",
     "sourceNote": "가격·스펙은 2026년 12월 27일 공개 판매처·가격비교 사이트(다나와·에누리 등)·제조사 공고를 토대로 정리했습니다. 쿠폰·카드·시점에 따라 실제 결제가는 달라질 수 있습니다.",
-    "scoreNote": "궁합 점수 = 예산대 일치 40 + 가구 형태 적합도 20 + 중시 포인트 40"
+    "scoreNote": "궁합 점수 = 예산대 일치 40 + 가구 형태 적합도 20 + 중시 포인트 40",
+    "partnerId": "AF6108732"
   },
   "filters": {
     "budget": [
@@ -106,7 +107,7 @@ window.JUGU_PICK_DATA = {
     {
       "id": "laptop",
       "name": "노트북·태블릿",
-      "countLabel": "4종",
+      "countLabel": "6종",
       "tagline": "같은 100만원대라도 무게·화면·메모리가 용도를 가릅니다. 휴대 무게와 배터리 시간을 기준으로 비교했습니다.",
       "compareRows": [
         "화면·무게",
@@ -128,7 +129,7 @@ window.JUGU_PICK_DATA = {
     {
       "id": "audio",
       "name": "무선이어폰·스마트워치",
-      "countLabel": "3종",
+      "countLabel": "4종",
       "tagline": "이어폰은 쓰는 폰 생태계가 성능의 절반, 워치는 배터리 시간과 건강 센서 폭이 핵심입니다.",
       "compareRows": [
         "유형·호환",
@@ -182,9 +183,9 @@ window.JUGU_PICK_DATA = {
     },
     {
       "id": "school",
-      "name": "초등 책가방·학습 스탠드",
-      "countLabel": "3종",
-      "tagline": "책가방은 600g대 무게와 등받이 통풍, 독서대는 교과서 크기를 버티는 판 크기가 기준입니다.",
+      "name": "초등 책가방·입학 선물",
+      "countLabel": "4종",
+      "tagline": "책가방은 600g대 무게와 등받이 통풍, 독서대는 교과서 크기를 버티는 판 크기, 로봇 강아지는 리모컨 동작과 가격이 기준입니다.",
       "compareRows": [
         "크기·무게",
         "소재·기능",
@@ -1806,30 +1807,30 @@ window.JUGU_PICK_DATA = {
       }
     },
     {
-      "id": "laptop-apple-macbook-air-m4-13",
+      "id": "laptop-apple-macbook-air-m5-13",
       "category": "laptop",
       "tier": "프리미엄",
-      "position": "팬리스 M4 13인치",
+      "position": "팬리스 M5 13인치",
       "brand": "애플",
-      "name": "맥북 에어 13 (M4, 2025)",
-      "model": "MC6U4KH/A",
-      "priceText": "약 159만원부터",
-      "priceNote": "애플 공식 출고가(16GB·256GB) 기준 (2026.12)",
-      "searchQuery": "애플 맥북 에어 13 M4 MC6U4KH/A",
-      "tagline": "팬 없는 M4·18시간 배터리, 1.24kg의 가장 가벼운 맥",
+      "name": "맥북 에어 13 (M5, 2026)",
+      "model": "A3449 · 16GB·512GB (실버·영문)",
+      "priceText": "약 199만~200만원",
+      "priceNote": "쿠팡 파트너스 상품(16GB·512GB) 2026.12.27 1,999,000~2,007,140원 · 애플 공식 2,190,000원부터",
+      "searchQuery": "애플 맥북 에어 13 M5 16GB 512GB",
+      "tagline": "팬 없는 M5·최대 18시간 배터리, 1.23kg의 가장 가벼운 맥",
       "compare": [
-        "13.6인치 Liquid Retina 500nit · 1.24kg",
-        "Apple M4 10코어 · 16GB",
-        "최대 18시간 · 159만원~"
+        "13.6인치 Liquid Retina 500nit · 1.23kg",
+        "Apple M5 (10코어 CPU·8코어 GPU) · 16GB·512GB",
+        "최대 18시간 · 약 199만원~"
       ],
       "specs": [
         {
           "label": "칩",
-          "value": "Apple M4 (10코어 CPU·10코어 GPU)"
+          "value": "Apple M5 (10코어 CPU·8코어 GPU)"
         },
         {
-          "label": "메모리",
-          "value": "16GB 통합 메모리 · SSD 256GB~"
+          "label": "메모리·저장",
+          "value": "16GB 통합 메모리 · SSD 512GB"
         },
         {
           "label": "화면",
@@ -1837,24 +1838,24 @@ window.JUGU_PICK_DATA = {
         },
         {
           "label": "무게·두께",
-          "value": "1.24kg · 11.3mm (팬리스)"
+          "value": "1.23kg · 1.13cm (팬리스)"
         },
         {
           "label": "배터리",
-          "value": "최대 18시간 · MagSafe 3"
+          "value": "53.8Wh · 최대 18시간 · 30W USB-C"
         }
       ],
-      "upkeep": "소모품 없음 · 35W 듀얼 USB-C 어댑터 · AppleCare+ 선택",
-      "upkeepShort": "없음 · 35W USB-C",
+      "upkeep": "소모품 없음 · 30W USB-C 어댑터 기본 포함 · AppleCare+ 선택",
+      "upkeepShort": "없음 · 30W USB-C",
       "pros": [
         "팬리스라 소음이 전혀 없음",
-        "18시간 배터리·1.24kg으로 출장·카페 최적",
-        "M4 성능으로 영상 편집·AI 작업도 거뜬"
+        "최대 18시간 배터리·1.23kg으로 출장·카페 최적",
+        "M5 성능에 기본 저장공간 512GB"
       ],
       "cons": [
-        "RAM·SSD 업그레이드 불가, 기본 256GB는 아쉬움",
+        "메모리·SSD 업그레이드 불가",
         "윈도우 전용 프로그램·게임 제약",
-        "외장 모니터 최대 2대"
+        "파트너스 상품은 실버·영문 키보드 옵션"
       ],
       "tiers": [
         "프리미엄",
@@ -1868,6 +1869,9 @@ window.JUGU_PICK_DATA = {
         "성능": 4.5,
         "가성비": 3,
         "저소음·유지비": 5
+      },
+      "links": {
+        "coupang": "https://link.coupang.com/a/jOwPTja89A"
       }
     },
     {
@@ -1932,6 +1936,144 @@ window.JUGU_PICK_DATA = {
         "성능": 3,
         "가성비": 4.5,
         "저소음·유지비": 4
+      }
+    },
+    {
+      "id": "laptop-lg-gram14-i5-1135g7",
+      "category": "laptop",
+      "tier": "가성비",
+      "position": "80만원대 그램 14인치",
+      "brand": "LG전자",
+      "name": "그램 14 코어i5 화이트 (11세대·16GB·512GB)",
+      "model": "14인치 IPS FHD · i5-1135G7 · 윈도우11 Home (판매 옵션명 GRAM15)",
+      "priceText": "약 81만~90만원",
+      "priceNote": "쿠팡 2026.12.27 808,200~898,000원 (표시가 898,000원) · 무료배송",
+      "searchQuery": "LG 그램 14 코어i5-1135G7 16GB 512GB 화이트",
+      "tagline": "코어 i5-1135G7·16GB·512GB·윈도우11을 80만원대에",
+      "compare": [
+        "14인치 IPS FHD · 무게 판매 페이지 미표기",
+        "코어 i5-1135G7 (11세대) · 16GB·512GB(256+256)",
+        "윈11 Home · 약 81만~90만원"
+      ],
+      "specs": [
+        {
+          "label": "화면",
+          "value": "14인치 IPS FHD (판매 표기)"
+        },
+        {
+          "label": "CPU",
+          "value": "인텔 코어 i5-1135G7 (11세대)"
+        },
+        {
+          "label": "메모리·저장",
+          "value": "16GB · SSD 512GB (256GB×2 듀얼)"
+        },
+        {
+          "label": "운영체제",
+          "value": "윈도우 11 Home 포함 · 화이트"
+        },
+        {
+          "label": "무게·배터리",
+          "value": "판매 페이지에 미표기 (14Z90P 계열 스펙은 약 999g·72Wh)"
+        }
+      ],
+      "upkeep": "소모품 없음 · 충전기 구성은 상품 페이지 확인 · 11세대 구형 재고 성격이라 재고·보증 확인 권장",
+      "upkeepShort": "없음 · 보증 확인",
+      "pros": [
+        "16GB·512GB·윈도우11 구성을 80만원대에",
+        "14인치 그램 라인의 가벼운 본체(14Z90P 계열 기준 999g)",
+        "문서·인강·웹 업무에는 여전히 충분한 11세대 i5"
+      ],
+      "cons": [
+        "2021년 11세대 코어 i5로 최신 모델보다 성능·배터리가 뒤처짐",
+        "화면 해상도·무게·배터리가 판매 페이지에 명시되지 않음",
+        "판매 옵션명이 'GRAM15'로 표기돼 세부 모델 확인 필요"
+      ],
+      "tiers": [
+        "가성비"
+      ],
+      "household": {
+        "1~2인": 4,
+        "3~4인 가족": 4
+      },
+      "focus": {
+        "성능": 3,
+        "가성비": 5,
+        "저소음·유지비": 4
+      },
+      "links": {
+        "coupang": "https://link.coupang.com/a/jOy21yOWiW"
+      }
+    },
+    {
+      "id": "laptop-lg-grambook-ai15-2026",
+      "category": "laptop",
+      "tier": "중간",
+      "position": "15.6인치 Ultra5",
+      "brand": "LG전자",
+      "name": "그램북 AI 15 (2026)",
+      "model": "15UD50U-GX5KK",
+      "priceText": "약 122만~130만원",
+      "priceNote": "쿠팡 2026.12.27 1,298,000원 · 최근 최저 1,221,490원(12/10)",
+      "searchQuery": "LG 그램북 AI 15 15UD50U-GX5KK Ultra5 115U 16GB 512GB",
+      "tagline": "1.7kg·Ultra5 115U, 램·SSD 업그레이드 가능",
+      "compare": [
+        "15.6인치 FHD IPS 300nit · 1.7kg",
+        "코어 Ultra5 115U · 16GB DDR5·512GB",
+        "51Wh · 약 122만~130만원"
+      ],
+      "specs": [
+        {
+          "label": "모델·색상",
+          "value": "15UD50U-GX5KK · 타이탄 블랙 · 윈도우11 Home"
+        },
+        {
+          "label": "화면",
+          "value": "15.6인치 1920×1080 IPS 300nit 안티글레어"
+        },
+        {
+          "label": "CPU·NPU",
+          "value": "인텔 코어 Ultra5 115U (4.2GHz·NPU 11TOPS)"
+        },
+        {
+          "label": "메모리·저장",
+          "value": "16GB DDR5 (슬롯 2·최대 32GB) · 512GB NVMe (슬롯 2)"
+        },
+        {
+          "label": "무게·배터리",
+          "value": "1.7kg · 19.4mm · 51Wh · 65W USB-C"
+        },
+        {
+          "label": "단자·키보드",
+          "value": "USB-C 2(PD)·USB-A 2·HDMI · 숫자 키패드 97키"
+        }
+      ],
+      "upkeep": "소모품 없음 · 65W USB-C PD · 메모리·SSD 추가 슬롯 각 1개",
+      "upkeepShort": "없음 · 65W USB-C",
+      "pros": [
+        "16GB DDR5·512GB에 메모리·SSD 추가 슬롯",
+        "Ultra5 115U·11TOPS NPU·윈도우11 Home 포함",
+        "숫자 키패드·USB-C 2개·HDMI를 갖춘 15.6인치"
+      ],
+      "cons": [
+        "1.7kg로 1.1kg대 그램보다 무거움",
+        "FHD 300nit·16:9로 화질은 기본형",
+        "51Wh 배터리로 하루 종일 휴대는 아쉬움"
+      ],
+      "tiers": [
+        "중간"
+      ],
+      "household": {
+        "1~2인": 4,
+        "3~4인 가족": 4.5
+      },
+      "focus": {
+        "성능": 4,
+        "가성비": 4,
+        "저소음·유지비": 4
+      },
+      "links": {
+        "coupang": "https://link.coupang.com/a/jOy4VDzBIW"
       }
     },
     {
@@ -2380,6 +2522,73 @@ window.JUGU_PICK_DATA = {
         "성능": 4.5,
         "가성비": 4,
         "저소음·유지비": 4
+      }
+    },
+    {
+      "id": "audio-senotalk-prime-translator",
+      "category": "audio",
+      "tier": "중간",
+      "position": "144개 언어 AI 통역 이어폰",
+      "brand": "세노톡",
+      "name": "AI 통역 이어폰 세노톡 프라임 (144개 언어)",
+      "model": "Ceno-Talk Prime · 블랙",
+      "priceText": "약 128,000원",
+      "priceNote": "쿠팡 158,000원 → 18% 할인 128,000원 · 무료배송 (2026.12.27) · 판매자 미디어닥터(아이큐샵)",
+      "searchQuery": "세노톡 프라임 AI 통역 이어폰 144개 언어",
+      "tagline": "144개 언어 즉시통역, 영화·드라마·TV·게임 번역까지 블루투스 이어폰 하나로",
+      "compare": [
+        "블루투스 무선 이어폰 · 블랙",
+        "144개 언어 즉시통역 · 영화·TV·게임 번역",
+        "배터리 미표기 · 약 128,000원"
+      ],
+      "specs": [
+        {
+          "label": "지원 언어",
+          "value": "144개 언어 즉시통역"
+        },
+        {
+          "label": "용도",
+          "value": "대화 통역 · 영화·드라마·TV·게임 번역"
+        },
+        {
+          "label": "연결·색상",
+          "value": "블루투스 무선 · 블랙"
+        },
+        {
+          "label": "판매·배송",
+          "value": "미디어닥터(아이큐샵) · 무료배송(로젠택배)"
+        },
+        {
+          "label": "배터리·구성",
+          "value": "판매 페이지에 미표기 — 상세 페이지 확인"
+        }
+      ],
+      "upkeep": "이어팁 등 소모품 · 배터리 사용시간·앱 호환은 상세 페이지 확인 필요",
+      "upkeepShort": "이어팁 소모품 · 상세 확인",
+      "pros": [
+        "144개 언어 즉시통역을 12만원대에",
+        "회화뿐 아니라 영화·드라마·TV·게임 번역까지 표기",
+        "158,000원에서 18% 할인된 128,000원 · 무료배송"
+      ],
+      "cons": [
+        "배터리 시간·통역 정확도 등 상세 스펙이 판매 페이지에 없음",
+        "상품평이 1건뿐이라 실사용 검증이 부족",
+        "로켓배송이 아닌 로젠택배 배송"
+      ],
+      "tiers": [
+        "중간"
+      ],
+      "household": {
+        "1~2인": 4,
+        "3~4인 가족": 4
+      },
+      "focus": {
+        "성능": 3.5,
+        "가성비": 4,
+        "저소음·유지비": 3.5
+      },
+      "links": {
+        "coupang": "https://link.coupang.com/a/jOxzVwUul2"
       }
     },
     {
@@ -3469,6 +3678,73 @@ window.JUGU_PICK_DATA = {
         "성능": 3.5,
         "가성비": 5,
         "저소음·유지비": 5
+      }
+    },
+    {
+      "id": "school-kangaroo-stunt-dog",
+      "category": "school",
+      "tier": "가성비",
+      "position": "2만원대 로봇 강아지",
+      "brand": "KANGAROO",
+      "name": "스턴트 독 로봇 강아지 (화이트)",
+      "model": "스턴트 독 로봇애완동물 · 화이트 1개 · 높이 18cm",
+      "priceText": "약 24,560원",
+      "priceNote": "쿠팡 로켓배송 24,560원 (2026.12.27) · 최저 19,920원 기록",
+      "searchQuery": "KANGAROO 스턴트 독 로봇 강아지 화이트",
+      "tagline": "리모컨으로 물구나무·춤추기, 2만원대 로켓배송 로봇 강아지",
+      "compare": [
+        "높이 18cm · 너비 10.5cm · ABS",
+        "리모컨 스턴트·소리 인식·USB 충전",
+        "약 2.5만원 · 로켓배송"
+      ],
+      "specs": [
+        {
+          "label": "크기·재질",
+          "value": "높이 18cm · 너비 10.5cm · ABS · 화이트"
+        },
+        {
+          "label": "조작",
+          "value": "리모컨 (물구나무·서기·앉기·엎드리기·팔굽혀펴기 등)"
+        },
+        {
+          "label": "기능",
+          "value": "노래·춤·효과음 · 박수 소리 인식 · USB 충전"
+        },
+        {
+          "label": "배송",
+          "value": "로켓배송 · 상품평 2,900여 개"
+        },
+        {
+          "label": "구성",
+          "value": "로봇 강아지 본체 + 리모컨 (완제품)"
+        }
+      ],
+      "upkeep": "내장 배터리 USB 충전(급속 충전기 주의) · 리모컨 배터리 포함 · 충격·물기 주의",
+      "upkeepShort": "USB 충전 · 소모품 없음",
+      "pros": [
+        "2만원대에 로켓배송으로 받는 로봇 강아지",
+        "물구나무·춤·소리 인식 등 스턴트 동작이 다양",
+        "USB 충전식이라 건전지 교체 부담이 적음"
+      ],
+      "cons": [
+        "앞으로 걷는 주행 기능은 없음",
+        "작동음·노래 소리가 다소 큼",
+        "초등 저학년 이하에게 맞는 장난감"
+      ],
+      "tiers": [
+        "가성비"
+      ],
+      "household": {
+        "1~2인": 4,
+        "3~4인 가족": 5
+      },
+      "focus": {
+        "성능": 3,
+        "가성비": 5,
+        "저소음·유지비": 4
+      },
+      "links": {
+        "coupang": "https://link.coupang.com/a/jOxyariSPs"
       }
     },
     {
