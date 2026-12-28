@@ -15,6 +15,20 @@
 - 섹터를 누르면 카테고리 바와 TOP3 추천·비교표가 해당 섹터의 첫 카테고리로 바로 전환됩니다.
 - 관리자용 `🔗 제휴 링크 설정`은 헤더 오른쪽 작은 ⚙ 아이콘과 푸터에만 둡니다.
 
+## Phase 3 (v3.2 · 2026-12-28) — 3D 쇼룸 · 모션 · UI 사운드
+
+- **공통 `Mini3D` v1.0.0** (`assets/mini3d-runtime.js`, Phase 1/2와 바이트 동일 사본 · sha256 `0ff2cf5ad61eba4d…`)을 `profile: 'shop'`으로 적용.
+- **3D 쇼룸**: 1위 추천 히어로의 `3D로 보기` · 상품 카드의 `3D 쇼룸에서 보기`로 엽니다.
+  - 카테고리별 대표 절차적 3D 실루엣(15카테고리 · 세부 유형 29종: 드라이기·공기청정기·제습기·청소기·로봇청소기·가습기/서큘레이터·노트북/태블릿·모니터/키보드/마우스·이어폰/워치·안전화/마스크·드릴/멀티미터/열화상/소음계·블랙박스/에어펌프·캐리어/어댑터·가방/독서대/로봇강아지·충전기/보조배터리)을 드래그 회전 · 휠/핀치·버튼 확대하며 봅니다. 외부 모델 파일 0(전부 코드 생성).
+  - **핵심 스펙 핀 3개**(상품 `compare` 3값) — 3D 번호 핀 클릭 또는 스펙 행 탭으로 확인 · **성능·용량 상대 막대 3개** + 치수·중량 스펙 · **색상 변형 3종(샘플 팔레트)** · 자동 회전/시점 초기화/2D 보기.
+  - **Three.js r160 지연 로드**: `vendor/three.min.js`(1.28MB, r160)는 쇼룸을 처음 열 때만 불러옵니다(초기 로딩 영향 0 · 오프라인 `file://` 동작).
+  - **품질 자동**: 저사양·모바일·소프트웨어 GPU → Low(DPR 1.0), 45fps 미만 3연속 → 1단계 하향, 30fps 미만 2연속 → Low, Low에서 30fps 미만 5초 지속 → 2D 폴백.
+  - **2D 스펙 카드 자동 폴백**: WebGL 미지원 · Three 로드 실패 · `webglcontextlost`(즉시 표시 → 1.6초 내 복구 시 3D 재개, 실패 시 타임아웃 폴백) 시 카테고리 2D 실루엣 SVG·스펙 3행·CTA·색상·`3D 다시 시도` 버튼으로 폴백합니다.
+  - 닫기 시 RAF 정지 + 씬 지오메트리·재질·텍스처 dispose + `renderer.dispose()`/`forceContextLoss()` + 캔버스 교체(20회 반복 진입·종료 누수 0).
+- **모션**: 섹터/카테고리 전환(`main-enter`), 필터 추천 결과(`hero-pop`·`rec-enter`), 비교표 열기(`cmp-reveal`) — transform/opacity만 사용, `prefers-reduced-motion`이면 전부 끔(자동 회전도 기본 OFF).
+- **PickAudio**(Web Audio 합성 · 외부 파일 0): 기본 **음소거**, 헤더 `🔇/🔊` 토글로 켜고 끄며 `localStorage` `pick:set:sound`('1'/'0')에 유지됩니다. 사용자 제스처 뒤에만 AudioContext를 만들고 선택(`tap`/`select`) · 추천 결과(`recommend`) · 복사(`copy`) · 비교(`compare`) · 3D 열기/닫기 · 핀에 짧은 클릭음을 냅니다.
+- 기존 v3.1 자산(딥 블랙·화이트·샴페인 골드, 4섹터 15카테고리 59종, 파트너스 링크 5종·네이버 폴백, 관리자 패널·PIN·대가성 문구, 첫 화면 구성, `localStorage` 키)은 그대로입니다.
+
 ## 4섹터 · 15개 카테고리 · 59종 (`data/products.json`)
 
 | 섹터 | 카테고리 (상품 수) | 합계 |
@@ -32,7 +46,9 @@
 
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 화면 전체(HTML + CSS + JS, 외부 리소스 없음) |
+| `index.html` | 화면 전체(HTML + CSS + JS 인라인 · Phase 3 3D 쇼룸/모션/PickAudio 포함) |
+| `assets/mini3d-runtime.js` | 공통 Mini3D v1.0.0 런타임(25KB · Phase 1/2와 동일 사본) |
+| `vendor/three.min.js` | Three.js r160(1.28MB · 3D 쇼룸을 처음 열 때만 지연 로드) |
 | `data/products.json` | **상품 데이터 원본** (가격·스펙·장단점·카테고리·`sectors`) |
 | `data/products.js` | `build.py`가 만드는 오프라인 번들(파일로 직접 열거나 미니앱에서도 로드됨) |
 | `build.py` | 데이터 검증 + `products.json` → `products.js` 생성 |
@@ -111,5 +127,14 @@ python3 ../jugu-pick-shop-qa/test_partners.py
 - 59종 전수: 파트너스 상품은 `파트너스 바로가기`(`link.coupang.com/a/...`, `data-partner="1"`)·`파트너스` 배지·안내 문구, 나머지는 `네이버 최저가 검색`(네이버 검색) CTA 인지
 - 모든 카테고리에서 `coupang.com/np/search`·`search.shopping.naver.com/search/all` 링크 0건, 버튼 텍스트 잘림 0
 - 관리자 패널 연결 5/118·기본 파트너스 상태 표시, 요약 복사에 파트너스 링크 포함
+
+Phase 3(3D 쇼룸·모션·사운드) 전용 QA:
+
+```bash
+python3 ../jugu-pick-shop-qa/test_phase3.py
+# → ../jugu-pick-shop-qa/qa_report_phase3.json · phase3-*.png
+```
+
+- PC 1280×800 · 모바일 390×844에서 3D 쇼룸 열기/회전/휠·버튼 확대/핀/색상/자동 회전/2D 보기/닫기, `webglcontextlost` → 즉시 2D → 타임아웃 폴백 → `3D 다시 시도`, 손실→1.6초 내 복구 → 3D 재개, 저FPS 자동 2D 가드, WebGL 미지원 즉시 2D, 20회 반복 진입·회전·종료(RAF 0 · attach 0 · 컨텍스트 생성=해제), PickAudio 기본 음소거·토글·`localStorage` 유지·새로고침 유지, 모션 클래스·`prefers-reduced-motion`, 가로 넘침 0, 콘솔/페이지 오류 0을 실측합니다(총 58개 체크).
 
 > QA 폴더는 페이지 폴더 밖(`work/jugu-pick-shop-qa/`)에 있습니다. 페이지 폴더 안에 두면 미니앱 번들에 스크린샷까지 딸려 들어가기 때문입니다.
