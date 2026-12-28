@@ -29,6 +29,18 @@
 - **PickAudio**(Web Audio 합성 · 외부 파일 0): 기본 **음소거**, 헤더 `🔇/🔊` 토글로 켜고 끄며 `localStorage` `pick:set:sound`('1'/'0')에 유지됩니다. 사용자 제스처 뒤에만 AudioContext를 만들고 선택(`tap`/`select`) · 추천 결과(`recommend`) · 복사(`copy`) · 비교(`compare`) · 3D 열기/닫기 · 핀에 짧은 클릭음을 냅니다.
 - 기존 v3.1 자산(딥 블랙·화이트·샴페인 골드, 4섹터 15카테고리 59종, 파트너스 링크 5종·네이버 폴백, 관리자 패널·PIN·대가성 문구, 첫 화면 구성, `localStorage` 키)은 그대로입니다.
 
+## SEO · OG · 딥링크 (v3.3 · 2026-12-28)
+
+- **딥링크**: `https://onenieks-maker.github.io/pick/?sector=life&cat=robot`
+  - `sector`: `life | digital | field | travel` · `cat`: `hair, air, dehum, vacuum, robot, humidair, laptop, monitor, audio, safety, tools, car, luggage, school, charging`
+  - `?cat=robot`만 있으면 소속 섹터를 자동 선택 · `?sector=digital`만 있으면 그 섹터의 첫 카테고리 선택 · `?id=<상품id>`는 상품의 카테고리를 자동 선택하고 해당 상품 카드로 스크롤·플래시합니다.
+  - 섹터·카테고리를 바꾸면 `history.replaceState`로 주소창이 `?sector=...&cat=...`로 갱신됩니다(히스토리 항목 추가 없음). 공유 버튼·비교표 요약·상품 요약에는 현재 카테고리/상품 딥링크가 들어갑니다.
+  - 잘못된 값은 무시하고 기본값(`life`·`hair`)으로 안전하게 폴백합니다. 기존 `sessionStorage`·`localStorage` 키는 그대로입니다.
+- **메타 태그**: `<meta name="description">`, `canonical`, Open Graph(`og:type`·`og:site_name`·`og:locale`·`og:title`·`og:description`·`og:url`·`og:image` 1200×630), Twitter Card(`summary_large_image`), favicon(`assets/favicon.svg`·`assets/apple-touch-icon.png`). `<title>`은 미니앱 탭 이름과 묶여 있어 `주구's Pick · 실용 가전 비교샵` 그대로 유지합니다.
+- **JSON-LD**: `WebSite` + `ItemList`(15개 카테고리 이름·순서·딥링크 URL) — `build.py`가 데이터와 일치 여부를 검증합니다.
+- **`robots.txt` · `sitemap.xml`**: `build.py`가 `data/products.json`에서 자동 생성합니다(루트 1 + 섹터 4 + 카테고리 15 = 20개 URL, `lastmod 2026-12-28`).
+- **대표 이미지**: `assets/og-pick.png` 1200×630 · 생성 스크립트 `../pick_seo_20261228/make_og.py`.
+
 ## 4섹터 · 15개 카테고리 · 59종 (`data/products.json`)
 
 | 섹터 | 카테고리 (상품 수) | 합계 |
@@ -46,7 +58,10 @@
 
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 화면 전체(HTML + CSS + JS 인라인 · Phase 3 3D 쇼룸/모션/PickAudio 포함) |
+| `index.html` | 화면 전체(HTML + CSS + JS 인라인 · Phase 3 3D 쇼룸/모션/PickAudio · SEO/OG/JSON-LD · 딥링크 포함) |
+| `assets/og-pick.png` | OG/Twitter 대표 카드 이미지(1200×630) |
+| `assets/favicon.svg` · `assets/apple-touch-icon.png` | 골드 P 아이콘 favicon(64px SVG · 180px PNG) |
+| `robots.txt` · `sitemap.xml` | `build.py`가 생성하는 검색 색인용 파일(Sitemap 20 URL) |
 | `assets/mini3d-runtime.js` | 공통 Mini3D v1.0.0 런타임(25KB · Phase 1/2와 동일 사본) |
 | `vendor/three.min.js` | Three.js r160(1.28MB · 3D 쇼룸을 처음 열 때만 지연 로드) |
 | `data/products.json` | **상품 데이터 원본** (가격·스펙·장단점·카테고리·`sectors`) |
@@ -134,6 +149,17 @@ Phase 3(3D 쇼룸·모션·사운드) 전용 QA:
 python3 ../jugu-pick-shop-qa/test_phase3.py
 # → ../jugu-pick-shop-qa/qa_report_phase3.json · phase3-*.png
 ```
+
+SEO·OG·JSON-LD·robots/sitemap·딥링크 전용 QA:
+
+```bash
+python3 ../jugu-pick-shop-qa/test_seo.py
+# → ../jugu-pick-shop-qa/qa_report_seo.json · seo-*.png
+```
+
+- 정적: meta description·canonical·OG/Twitter·JSON-LD(`WebSite`/`ItemList` 15) 데이터 일치, `assets/og-pick.png` 1200×630, `robots.txt`, `sitemap.xml` 20 URL 유효 XML
+- HTTP 200: `/` · `/?sector=life&cat=robot` · `robots.txt` · `sitemap.xml` · `assets/og-pick.png` · `assets/favicon.svg`
+- PC 1280×800 · 모바일 390×844: 15개 카테고리 `?sector=&cat=`(15/15) · `?cat=` 단독(15/15) · `?sector=` 단독 · `?id=` 상품 포커스 · 잘못된 값 8종 폴백 · 탭/섹터 전환 URL `replaceState`(히스토리 증가 0) · 공유/요약 복사 딥링크 · 새로고침 유지 · 가로 넘침 0 · 콘솔/페이지/HTTP 오류 0(총 76개 체크)
 
 - PC 1280×800 · 모바일 390×844에서 3D 쇼룸 열기/회전/휠·버튼 확대/핀/색상/자동 회전/2D 보기/닫기, `webglcontextlost` → 즉시 2D → 타임아웃 폴백 → `3D 다시 시도`, 손실→1.6초 내 복구 → 3D 재개, 저FPS 자동 2D 가드, WebGL 미지원 즉시 2D, 20회 반복 진입·회전·종료(RAF 0 · attach 0 · 컨텍스트 생성=해제), PickAudio 기본 음소거·토글·`localStorage` 유지·새로고침 유지, 모션 클래스·`prefers-reduced-motion`, 가로 넘침 0, 콘솔/페이지 오류 0을 실측합니다(총 58개 체크).
 
