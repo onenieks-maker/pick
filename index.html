@@ -3091,11 +3091,13 @@ table.cmp td.nowrap{white-space:nowrap}
             } catch(e){}
           },
           onContextLost: function(){ onCtxLost(); },
-          onContextRestored: function(){ return onCtxRestored(); },
-          restore: function(){ S.dirty = true; return true; },
+          /* [Phase B-1 · G-04] 기본 restore=false — webglcontextrestored 가 와도 2D 스펙 카드 폴백 유지(같은 세션 자동 재시도 금지 · 사용자가 '3D 다시 보기'로 재진입 시 새 Renderer) */
+          onContextRestored: function(){ return false; },
+          restore: function(){ return false; },
           fallback: function(reason){ onMiniFallback(reason); },
           disposeResources: function(){ disposeGLResources(); }
         });
+        try { Mini3D.clearFallback(); } catch(eCF){}   /* [Phase B-1] 새 3D 진입(새 Renderer) 성공 시 이전 세션 폴백 상태 초기화 */
       } catch(err) {
         S.attached = false;
         teardown3D();
