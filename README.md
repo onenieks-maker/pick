@@ -29,6 +29,16 @@
 - **PickAudio**(Web Audio 합성 · 외부 파일 0): 기본 **음소거**, 헤더 `🔇/🔊` 토글로 켜고 끄며 `localStorage` `pick:set:sound`('1'/'0')에 유지됩니다. 사용자 제스처 뒤에만 AudioContext를 만들고 선택(`tap`/`select`) · 추천 결과(`recommend`) · 복사(`copy`) · 비교(`compare`) · 3D 열기/닫기 · 핀에 짧은 클릭음을 냅니다.
 - 기존 v3.1 자산(딥 블랙·화이트·샴페인 골드, 4섹터 15카테고리 59종, 파트너스 링크 5종·네이버 폴백, 관리자 패널·PIN·대가성 문구, 첫 화면 구성, `localStorage` 키)은 그대로입니다.
 
+## Phase 6~10 (v3.4 · 2026-12-29) — 3D 쇼룸 단일 렌더러 재사용 · 모바일 UI/UX
+
+- **단일 WebGL 엔진 재사용**: 쇼룸을 처음 열 때 Renderer·Scene·Camera·조명·바닥을 한 번만 만들고(`window.__PICK__.showroom.state()`의 `engineCreated`), 상품 전환(‹ › 버튼)·2D 보기↔3D 복귀·모달 닫기/다시 열기에서는 **같은 컨텍스트를 그대로** 재사용합니다. 상품이 바뀔 때는 이전 모델의 geometry/material/texture만 정확히 `dispose()`하고 새 모델을 올립니다(`modelBuilds`/`modelDisposals`). 이전 버전은 열 때마다 새 Renderer를 만들어 20회 전환 시 컨텍스트가 2→22로 늘고 FPS가 하락했습니다.
+- **3D 현실화**: 절차적 스튜디오 환경맵(반사광) · 키/림/필/헤미 조명 · 스튜디오 바닥(그림자 수신) · 받침 골드 링 · 접지 그림자. 품질 예산에 따라 High는 `MeshPhysicalMaterial`(clearcoat)+PCFSoft 그림자 1024, Medium은 Standard+그림자(비모바일), Low·소프트웨어 GL은 그림자 OFF·환경맵 OFF. 드래그 관성 회전 · 휠/핀치 줌 · 키보드(←→↑↓·R) · 더블클릭 초기화.
+- **상품 이동 ‹ ›**: 쇼룸 헤더에 같은 카테고리 이전/다음 상품 버튼(44×44)을 넣어 닫지 않고 연속으로 봅니다. 제목은 `aria-live`로 읽어 줍니다.
+- **모바일 390px UI/UX**: CSS `font-size` 12px 미만 0(이전 10~11.5px 59곳) · 3D 핀 터치 영역 44×44(보이는 원 30px) · 쇼룸 조작 버튼 최소 44px · 라벨 줄바꿈으로 잘림 0 · 저대비 0.
+- **모달 1개 원칙**: 관리자 시트·복사 시트·3D 쇼룸은 한 번에 하나만 표시(스택). 쇼룸에서 요약 복사 시트를 열면 쇼룸을 숨기고, 닫으면 쇼룸으로 복귀합니다. Esc는 최상위 모달만 닫고, 닫힘 시 직전 포커스로 돌아갑니다.
+- **상태 처리**: 3D 로딩 문구/배지 유지, WebGL·Three 로드 실패·컨텍스트 손실 시 2D 스펙 카드 폴백(정책 `restore=false`, `3D 다시 시도`는 새 Renderer), 빈 카테고리 안내, 잘못된 `?id=`/`?cat=` 안내 토스트. `lowfps`는 자동 2D 전환이 아니라 안내 토스트만(느린 기기에서 쇼룸이 사라지지 않게).
+- 보존: 상품 59종·파트너스 링크 5종(`AF6108732`)·딥링크(`?sector=&cat=&id=`)·SEO 메타/JSON-LD·`robots.txt`·`sitemap.xml`·Mini3D v1.0.0·Three r160 사본은 바이트 동일.
+
 ## SEO · OG · 딥링크 (v3.3 · 2026-12-28)
 
 - **딥링크**: `https://onenieks-maker.github.io/pick/?sector=life&cat=robot`
