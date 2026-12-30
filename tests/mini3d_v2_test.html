@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Mini3D v2 브라우저 테스트 하네스</title>
+<style>body{font:13px/1.5 monospace;background:#0c111a;color:#dbe7ff;padding:16px}#t canvas{width:240px;height:160px;display:block}</style>
+</head>
+<body>
+<h1>Mini3D Runtime v2.0.0 — 브라우저 실 WebGL 테스트</h1>
+<div id="t"></div>
+<pre id="out">running…</pre>
+<script src="../vendor/three.min.js"></script>
+<script src="../assets/mini3d-runtime-v2.js"></script>
+<script>
+(function(){
+  'use strict';
+  var cases = [];
+  function ok(name, cond, extra){ cases.push({ name: name, ok: !!cond, extra: extra == null ? '' : String(extra) }); }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function mkCanvas(){
+    var c = document.createElement('canvas'); c.width = 240; c.height = 160; document.getElementById('t').appendChild(c); return c;
+  }
+  function mkRenderer(canvas){
+    var r = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: true });
+    r.setSize(240, 160, false);
+    r.setClearColor(0x101820, 1);
+    return r;
+  }
+  function mkScene(){
+    var s = new THREE.Scene();
+    var geo = new THREE.BoxGeometry(1, 1, 1);
+    var mat = new THREE.MeshStandardMaterial({ color: 0xE7C98A, roughness: .4, metalness: .6 });
+    var m = new THREE.Mesh(geo, mat);
+    s.add(m);
+    var cam = new THREE.PerspectiveCamera(40, 240 / 160, 0.1, 50); cam.position.set(2, 2, 3); cam.lookAt(0, 0, 0);
+    s.add(new THREE.HemisphereLight(0xffffff, 0x222233, 1));
+    return { scene: s, camera: cam, mesh: m, geo: geo, mat: mat };
+  }
+
+  async function run(){
+    var M = window.Mini3D;
+    ok('runtime loaded v2.0.0', M && M.version === '2.0.0' && M.apiLevel === 2, M && M.version);
+    ok('THREE r160 loaded', !!(window.THREE && THREE.REVISION === '160'), window.THREE && THREE.REVISION);
+
+    var ev = [];
+    ['contextlost', 'contextrestored', 'restored', 'fallback', 'fallbackcleared', 'quality', 'lowfps', 'resourcewarn', 'retry'].forEach(function(n){
+      M.on(n, function(p){ ev.push({ ev: n, id: p && p.id, reason: p && p.reason }); });
+    });
+
+    M.init({ profile: 'shop', quality: 'auto', fallback: '2d' });
+    var m0 = M.getMetrics();
+    ok('probe context excluded', m0.contexts.created === 0 && m0.device.webgl2 === true, JSON.stringify(m0.contexts));
+    ok('device tier recorded', m0.device.webgl2 === true && !!m0.lowEndClass, m0.lowEndClass + ' softGL=' + m0.device.softGL);
+
+    /* ── 1. 실제 WebGLRenderer attach · 렌더 · 메트릭 ── */
+    var cv1 = mkCanvas(), r1 = mkRenderer(cv1), sc1 = mkScene();
+    var ext1 = r1.getContext().getExtension('WEBGL_lose_context');
+    var appCalls = { q: 0, fb: [], dispose: 0 };
+    M.attach({ id: 't1', canvas: cv1, renderer: r1, scene: sc1.scene, camera: sc1.camera, profile: 'showroom',
+      applyQuality: function(q, b){ appCalls.q++; appCalls.lastQ = q; appCalls.dpr = b.dprCap; },
+      fallback: function(reason){ appCalls.fb.push(reason); },
+      disposeResources: function(){ appCalls.dispose++; },
+      canRestore: function(){ return false; } });
+    r1.render(sc1.scene, sc1.camera);
+    await wait(120);
+    var m1 = M.getMetrics('t1');
+    ok('attach + real render metrics', m1.id === 't1' && m1.drawCalls >= 1 && m1.triangles >= 12 && m1.dpr > 0, 'draw=' + m1.drawCalls + ' tri=' + m1.triangles + ' dpr=' + m1.dpr);
+    ok('context tracked (created=1 live=1)', m1.contexts.created === 1 && m1.contexts.live === 1, JSON.stringify(m1.contexts));
+    ok('profile showroom onDemand', m1.profileCanonical === 'showroom' && m1.onDemand === true && m1.profile === 'showroom', m1.profile + '/' + m1.profileCanonical);
+    ok('getMetricsAll · unknown id null', M.getMetricsAll().t1 && M.getMetrics('nope') === null && M.dispose('nope') === false && M.simulateContextLoss('nope') === false);
+
+    /* ── 2. 컨텍스트 손실 → 유예 초과 → 2D 폴백 1회 → 늦은 restored 무시 ── */
+    var before = ev.length;
+    ok('simulateContextLoss', M.simulateContextLoss('t1') === true);
+    await wait(250);   /* webglcontextlost 이벤트는 비동기 */
+    ok('state lost', M.getMetrics('t1').state === 'lost' && M.getMetrics('t1').lost === true, M.getMetrics('t1').state);
+    ok('context counted lost', M.getMetrics('t1').contexts.lost === 1 && M.getMetrics('t1').contexts.live === 0, JSON.stringify(M.getMetrics('t1').contexts));
+    await wait(1500);   /* showroom grace 1200ms */
+    var m2 = M.getMetrics('t1');
+    ok('timeout → fallback once', m2.state === 'fallback' && m2.fallbackActive === true && m2.fallbackReason === 'context-lost-timeout' && appCalls.fb.length === 1, 'fb=' + JSON.stringify(appCalls.fb));
+    ok('fallback events once', ev.filter(function(e){ return e.ev === 'fallback'; }).length === 1);
+    try { ext1.restoreContext(); } catch(e){}
+    await wait(400);
+    var m3 = M.getMetrics('t1');
+    ok('late restored ignored (V1-08)', m3.state === 'fallback' && ev.filter(function(e){ return e.ev === 'fallback'; }).length === 1 && ev.filter(function(e){ return e.ev === 'restored'; }).length === 0,
+      'state=' + m3.state + ' restored=' + ev.filter(function(e){ return e.ev === 'restored'; }).length);
+    ok('V1-05 context counter reflects restored while record stays fallback', m3.contexts.lost === 0 && m3.contexts.live === 1, JSON.stringify(m3.contexts));
+
+    /* ── 3. retry 규격 → dispose 해제 ── */
+    ok('retry from fallback', M.retry('t1') === true && M.getMetrics('t1').state === 'active');
+    M.dispose('t1');
+    ok('disposeResources called', appCalls.dispose === 1);
+    try { r1.dispose(); } catch(e){}
+    var m4 = M.getMetrics();
+    ok('context released on dispose (V1-04)', m4.contexts.created === 0 && m4.contexts.live === 0 && m4.contexts.lost === 0, JSON.stringify(m4.contexts));
+
+    /* ── 4. 자동 복구(auto) 성공 경로 ── */
+    var cv2 = mkCanvas(), r2 = mkRenderer(cv2), sc2 = mkScene();
+    var ext2 = r2.getContext().getExtension('WEBGL_lose_context');
+    var reb = { rebuild: 0, restored: 0 };
+    M.attach({ id: 't2', canvas: cv2, renderer: r2, scene: sc2.scene, camera: sc2.camera, profile: 'game-racing', recovery: 'auto',
+      applyQuality: function(){}, rebuild: [function(){ reb.rebuild++; }], onContextRestored: function(){ reb.restored++; return true; } });
+    await wait(60);
+    ext2.loseContext();
+    await wait(250);
+    ok('t2 lost', M.getMetrics('t2').state === 'lost', M.getMetrics('t2').state);
+    await wait(200);
+    ext2.restoreContext();
+    for (var w = 0; w < 20 && M.getMetrics('t2').state !== 'active'; w++) await wait(150);   /* 비동기 restored */
+    await wait(250);
+    var m5 = M.getMetrics('t2');
+    ok('auto restore success', m5.state === 'active' && reb.rebuild === 1 && reb.restored === 1 && m5.fallbacks === 1 /* t1 의 폴백 누적 */ , 'state=' + m5.state + ' rebuild=' + reb.rebuild + ' restored=' + reb.restored);
+    ok('restored event emitted', ev.filter(function(e){ return e.ev === 'restored' && e.id === 't2'; }).length === 1);
+    r2.render(sc2.scene, sc2.camera);
+    await wait(60);
+    M.dispose('t2');
+    try { r2.dispose(); } catch(e){}
+
+    /* ── 5. 3사이클 반복 생성/dispose 후 컨텍스트 누수 0 ── */
+    var cycleLive = [];
+    for (var i = 0; i < 3; i++) {
+      var cv = mkCanvas(), r = mkRenderer(cv), sc = mkScene();
+      M.attach({ id: 'cyc', canvas: cv, renderer: r, scene: sc.scene, camera: sc.camera, profile: 'industrial-twin', applyQuality: function(){} });
+      r.render(sc.scene, sc.camera);
+      await wait(60);
+      cycleLive.push(M.getMetrics('cyc').contexts.live + '/' + M.getMetrics('cyc').contexts.created);
+      M.dispose('cyc');
+      try { r.dispose(); } catch(e){}
+      await wait(40);
+    }
+    var m6 = M.getMetrics();
+    ok('3 cycles: live 1 during, 0 after', cycleLive.join(',') === '1/1,1/1,1/1' && m6.contexts.created === 0 && m6.contexts.live === 0, cycleLive.join(',') + ' after=' + JSON.stringify(m6.contexts));
+
+    /* ── 6. 리소스 트래커(실제 geometry/material/texture) ── */
+    var cv3 = mkCanvas(), r3 = mkRenderer(cv3), sc3 = mkScene();
+    var tex = new THREE.CanvasTexture(document.createElement('canvas'));
+    sc3.mat.map = tex; sc3.mat.needsUpdate = true;
+    M.attach({ id: 't3', canvas: cv3, renderer: r3, scene: sc3.scene, camera: sc3.camera, profile: 'showroom', applyQuality: function(){} });
+    r3.render(sc3.scene, sc3.camera);
+    var nT = M.resources.trackScene(sc3.scene, { id: 't3' });
+    var snap = M.resources.snapshot('t3');
+    ok('trackScene tracked', nT >= 3 && snap.tracked >= 3 && snap.untracked === 0, 'n=' + nT + ' snap=' + JSON.stringify(snap));
+    var memBefore = { g: r3.info.memory.geometries, t: r3.info.memory.textures };
+    M.dispose('t3');
+    try { r3.dispose(); } catch(e){}
+    await wait(60);
+    var m7 = M.getMetrics();
+    ok('auto dispose → contexts released', m7.contexts.created === 0 && m7.contexts.live === 0, JSON.stringify(m7.contexts) + ' memBefore=' + JSON.stringify(memBefore));
+
+    /* ── 7. on-demand 유휴: 렌더 없이 3초 → fps 0, 품질 유지, lowfps 없음 ── */
+    var cv4 = mkCanvas(), r4 = mkRenderer(cv4), sc4 = mkScene();
+    var lowCount = ev.filter(function(e){ return e.ev === 'lowfps'; }).length;
+    M.attach({ id: 'idle', canvas: cv4, renderer: r4, scene: sc4.scene, camera: sc4.camera, profile: 'showroom', applyQuality: function(){} });
+    r4.render(sc4.scene, sc4.camera);
+    await wait(2600);
+    var m8 = M.getMetrics('idle');
+    ok('on-demand idle not penalized', m8.fps === 0 && ev.filter(function(e){ return e.ev === 'lowfps'; }).length === lowCount, 'fps=' + m8.fps + ' quality=' + m8.quality);
+    M.dispose('idle');
+    try { r4.dispose(); } catch(e){}
+
+    /* ── 8. debugHud는 테스트에서 쓰지 않음(개발 모드) · destroy ── */
+    ok('destroy', M.destroy() === true && M.state.ready === false);
+
+    var pass = cases.filter(function(c){ return c.ok; }).length;
+    var fail = cases.length - pass;
+    var res = { pass: pass, fail: fail, total: cases.length, cases: cases, events: ev };
+    window.__M3D2_TEST__ = res;
+    document.getElementById('out').textContent = JSON.stringify(res, null, 1);
+    return res;
+  }
+
+  window.__M3D2_READY = run().catch(function(e){ window.__M3D2_TEST__ = { pass: 0, fail: 1, error: String(e && e.stack || e), cases: cases }; document.getElementById('out').textContent = String(e && e.stack || e); return window.__M3D2_TEST__; });
+})();
+</script>
+</body>
+</html>

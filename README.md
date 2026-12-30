@@ -174,3 +174,35 @@ python3 ../jugu-pick-shop-qa/test_seo.py
 - PC 1280×800 · 모바일 390×844에서 3D 쇼룸 열기/회전/휠·버튼 확대/핀/색상/자동 회전/2D 보기/닫기, `webglcontextlost` → 즉시 2D → 타임아웃 폴백 → `3D 다시 시도`, 손실→1.6초 내 복구 → 3D 재개, 저FPS 자동 2D 가드, WebGL 미지원 즉시 2D, 20회 반복 진입·회전·종료(RAF 0 · attach 0 · 컨텍스트 생성=해제), PickAudio 기본 음소거·토글·`localStorage` 유지·새로고침 유지, 모션 클래스·`prefers-reduced-motion`, 가로 넘침 0, 콘솔/페이지 오류 0을 실측합니다(총 58개 체크).
 
 > QA 폴더는 페이지 폴더 밖(`work/jugu-pick-shop-qa/`)에 있습니다. 페이지 폴더 안에 두면 미니앱 번들에 스크린샷까지 딸려 들어가기 때문입니다.
+
+## PHASE C 파일럿 — Mini3D Runtime v2.0.0 + Three.js r188 전역 번들 (2026-12-31)
+
+`env`·`env7`·`JuGu` 는 건드리지 않고 **pick 1개 저장소에서만** 검증하는 브랜치 `feature/mini3d-v2-three-pilot` 작업입니다. 기본값은 기존과 동일(**r160 + v2 런타임**)이며, 아래 쿼리 플래그로 즉시 A/B·롤백할 수 있습니다.
+
+| 쿼리 플래그 | 로드되는 파일 | 버전 |
+|---|---|---|
+| (없음, 기본) | `assets/mini3d-runtime-v2.js` + `vendor/three.min.js` | Mini3D 2.0.0 · Three r160(기존 보존) |
+| `?three=r170` | `vendor/three.r170.global.min.js` | Three r170 전역 IIFE 번들 |
+| `?three=r180` | `vendor/three.r180.global.min.js` | Three r180 |
+| `?three=r188` | `vendor/three.r188.global.min.js` | Three r188 (PCFSoftShadowMap → PCFShadowMap 자동 전환) |
+| `?mini3d=v1` | `assets/mini3d-runtime.js` | Mini3D 1.0.0 (롤백용, 파일 보존) |
+
+- **외부 CDN 0 · 오프라인 실행**: 세 번들 모두 로컬 파일이며 `window.THREE` 전역을 그대로 제공(기존 앱 코드 무수정).
+- **빌드**: `tools/three/build_three_iife.mjs` (esbuild, ESM→IIFE·minify). 산출물 해시·크기는 `tools/three/build_info.json`.
+- **r182+ 그림자**: `PCFSoftShadowMap` 이 폐기 경고로 대체되므로 `THREE.REVISION >= 182` 일 때만 `PCFShadowMap` 을 지정(r160~r180 은 기존 `PCFSoftShadowMap` 유지).
+- **Mini3D v2**: v1 API 100% 호환 + 프로파일 4종(`industrial-twin`/`game-action`/`game-racing`/`showroom`, `env`/`game`/`shop` 별칭), 레코드별 품질, 명시적 컨텍스트 상태기계(폴백 후 늦은 `restored` 무시), GPU 리소스 트래커(자동 dispose), `getMetrics(id)`/`getMetricsAll()`, `retry`, `destroy`.
+- 쇼룸은 v2 에서 `profile:'shop'`(→`showroom`, on-demand 렌더), `recovery:'once'`, `canRestore:()=>false`(G-04 2D 유지 정책 그대로), `resources.trackScene` 사용.
+
+### 테스트
+
+```bash
+node tests/mini3d_v2_node_test.mjs          # Mini3D v2 Node 단위 테스트 25건(v1 호환 + V1-01~20)
+# 브라우저 실 WebGL 하네스: 로컬 서버에서 tests/mini3d_v2_test.html 열고 window.__M3D2_TEST__ 확인 (26건)
+```
+
+파일럿 QA(Playwright Chromium, SwiftShader) 결과·스크린샷: `work/threejs_pilot_20261231/qa/`, 비교 보고서: `downloads/THREEJS_PHASE_C_PICK_파일럿결과_20261231.md`.
+
+### 롤백
+
+1. 기본(플래그 없음)은 r160 + v2 이므로 three 롤백은 플래그를 빼거나 `?mini3d=v1` 만 붙이면 됩니다.
+2. 코드 롤백: `git revert <커밋>` 또는 `feature/mini3d-v2-three-pilot` 브랜치를 버리고 `main`(`7e76149`) 유지. `vendor/three.min.js`·`assets/mini3d-runtime.js` 는 삭제하지 않았습니다.

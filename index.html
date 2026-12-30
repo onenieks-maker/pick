@@ -932,7 +932,10 @@ table.cmp td.nowrap{white-space:nowrap}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data/products.js"></script>
-<script src="assets/mini3d-runtime.js"></script>
+<!-- Mini3D 런타임: 기본 v2.0.0(assets/mini3d-runtime-v2.js) · 롤백 플래그 ?mini3d=v1 → v1.0.0(assets/mini3d-runtime.js, 파일 보존) -->
+<script>
+(function(){ try { var useV1 = /[?&]mini3d=v1(?:&|$)/.test(location.search); document.write('<scr' + 'ipt src="assets/mini3d-runtime' + (useV1 ? '' : '-v2') + '.js"><\/scr' + 'ipt>'); } catch(e){ document.write('<scr' + 'ipt src="assets/mini3d-runtime-v2.js"><\/scr' + 'ipt>'); } })();
+</script>
 <script>
 (function(){
   'use strict';
@@ -2648,7 +2651,10 @@ table.cmp td.nowrap{white-space:nowrap}
 
   var SR = (function(){
     var SR_ID = 'pick-showroom';
-    var THREE_PATH = 'vendor/three.min.js';
+    /* 듀얼 벤더: 기본 r160(vendor/three.min.js, 보존) · ?three=r170|r180|r188 → 전역 IIFE 번들(외부 CDN 0) */
+    var THREE_PATHS = { r170: 'vendor/three.r170.global.min.js', r180: 'vendor/three.r180.global.min.js', r188: 'vendor/three.r188.global.min.js' };
+    var THREE_REQ = (function(){ try { var m = /[?&]three=(r?\d+)/.exec(location.search); return m ? ('r' + m[1].replace(/^r/, '')) : ''; } catch(e){ return ''; } })();
+    var THREE_PATH = THREE_PATHS[THREE_REQ] || 'vendor/three.min.js';
     var threeState = 'idle'; /* idle | loading | ready | failed */
     var threeWaiters = [];
     var srBackdrop = document.getElementById('srBackdrop');
@@ -3037,7 +3043,9 @@ table.cmp td.nowrap{white-space:nowrap}
       try {
         if (want) {
           if (!r.shadowMap.enabled) r.shadowMap.enabled = true;
-          r.shadowMap.type = THREE.PCFSoftShadowMap;
+          /* r182+ PCFSoftShadowMap 폐기 경고 → PCFShadowMap(이제 soft) · r160~r180 은 기존 PCFSoft 유지 */
+          var rev = parseInt(THREE.REVISION, 10) || 160;
+          r.shadowMap.type = rev >= 182 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
           if (key.shadow.mapSize.x !== size) {
             key.shadow.mapSize.set(size, size);
             if (key.shadow.map) { try { key.shadow.map.dispose(); } catch(e){} key.shadow.map = null; }
@@ -3103,6 +3111,8 @@ table.cmp td.nowrap{white-space:nowrap}
       var p = PRODUCT_BY_ID[pid]; if (!p) return false;
       var cat = CAT_BY_ID[p.category]; if (!cat || !S.modelInner) return false;
       disposeModel();
+      /* Mini3D v2 리소스 트래커: 이전 모델 추적 목록 정리 후 새 씬을 다시 추적 */
+      try { if (window.Mini3D && Mini3D.resources && Mini3D.resources.disposeTracked) Mini3D.resources.disposeTracked(SR_ID); } catch(eTR){}
       S.pid = pid; S.product = p; S.cat = cat;
       S.colors = paletteFor(cat.id);
       if (S.colorIndex < 0 || S.colorIndex >= S.colors.length) S.colorIndex = 0;
@@ -3130,6 +3140,7 @@ table.cmp td.nowrap{white-space:nowrap}
         new THREE.Vector3(box.min.x + bw * 0.72, box.min.y + bh * 0.18, box.max.z + 0.04)
       ];
       S.modelInner.updateMatrixWorld(true);
+      try { if (window.Mini3D && Mini3D.resources && Mini3D.resources.trackScene) Mini3D.resources.trackScene(S.scene, { id: SR_ID }); } catch(eTR){}
       S.dirty = true;
       return true;
     }
@@ -3167,9 +3178,11 @@ table.cmp td.nowrap{white-space:nowrap}
       var THREE = window.THREE;
       if (!THREE || !THREE.WebGLRenderer) return 'no-three';
       if (!window.Mini3D || !Mini3D.init) return 'no-runtime';
-      try { Mini3D.init({ profile: 'shop', quality: 'auto', fallback: '2d' }); } catch(e){ return 'init-failed'; }
+      var threeRev = parseInt(THREE.REVISION, 10) || 160;
+      try { Mini3D.init({ profile: 'shop', quality: 'auto', fallback: '2d', requireWebGL2: threeRev >= 163 }); } catch(e){ return 'init-failed'; }
       var dev = Mini3D.state.device || {};
       if (dev.webgl === false) return 'no-webgl';
+      if (threeRev >= 163 && dev.webgl2 === false) return 'no-webgl';
       var q = Mini3D.getQuality();
       var budget = (Mini3D.budgets && Mini3D.budgets[q]) || { dprCap: 1 };
       var canvas = S.canvas;
@@ -3246,6 +3259,10 @@ table.cmp td.nowrap{white-space:nowrap}
           /* [Phase B-1 · G-04] 기본 restore=false — webglcontextrestored 가 와도 2D 스펙 카드 폴백 유지(같은 세션 자동 재시도 금지 · 사용자가 '3D 다시 시도'로 재진입 시 새 Renderer) */
           onContextRestored: function(){ return false; },
           restore: function(){ return false; },
+          /* Mini3D v2 옵션(있으면 사용) — 폴백 후 늦은 restored 무시·리소스 자동 dispose */
+          recovery: 'once',
+          canRestore: function(){ return false; },
+          tracker: true,
           fallback: function(reason){ onMiniFallback(reason); },
           disposeResources: function(){ disposeGLResources(); }
         });
@@ -3434,6 +3451,7 @@ table.cmp td.nowrap{white-space:nowrap}
     }
     function retry3D(){
       if (!S.open) return false;
+      if (window.Mini3D && Mini3D.retry) { try { Mini3D.retry(SR_ID); } catch(eRT){} }
       var alive = !!(S.renderer && S.attached && !S.ctxLost && engineAlive());
       if (alive) {
         S.use2dManual = false; S.ctxLost = false; S.pendingFallback = false; S.fallbackReason = ''; S.fbMsg = '';
@@ -3582,18 +3600,19 @@ table.cmp td.nowrap{white-space:nowrap}
         activePin: S.activePin, pinCount: (S.pinDefs || []).length,
         bars: (S.pinDefs || []).map(function(d){ return d.pct; }),
         threeLoaded: !!(window.THREE && window.THREE.WebGLRenderer), threeState: threeState,
+        threePath: THREE_PATH, threeRevision: (window.THREE && window.THREE.REVISION) || null, mini3dVersion: (window.Mini3D && Mini3D.version) || null,
         rendererAlive: !!S.renderer, attached: S.attached, glStarted: S.glStarted,
         rafAlive: S.rafAlive, renderCount: S.renderCount,
         engineCreated: S.engineCreated, engineDisposed: S.engineDisposed,
         modelBuilds: S.modelBuilds, modelDisposals: S.modelDisposals,
         opens: S.opens, restores: S.restores, fallbacks: S.fallbacks,
         mini: m ? {
-          version: m.version, profile: m.profile, quality: m.quality, qualityMode: m.qualityMode,
-          fps: m.fps, fpsMin: m.fpsMin, dpr: m.dpr, drawCalls: m.drawCalls, triangles: m.triangles,
+          version: m.version, profile: m.profile, profileCanonical: m.profileCanonical, quality: m.quality, qualityMode: m.qualityMode, state: m.state, recovery: m.recovery,
+          fps: m.fps, fpsMin: m.fpsMin, fpsP50: m.fpsP50, fpsP95: m.fpsP95, over33Pct: m.over33Pct, passesPerFrame: m.passesPerFrame, dpr: m.dpr, drawCalls: m.drawCalls, triangles: m.triangles,
           textures: m.textures, geometries: m.geometries, rafActive: m.rafActive,
           liveContexts: m.liveContexts, contexts: m.contexts, restores: m.restores,
           fallbacks: m.fallbacks, fallbackActive: m.fallbackActive, fallbackReason: m.fallbackReason,
-          heapMB: m.heapMB,
+          resources: m.resources, heapMB: m.heapMB,
           device: m.device ? { webgl: m.device.webgl, webgl2: m.device.webgl2, softGL: m.device.softGL, lowEnd: m.device.lowEnd, cores: m.device.cores, gpu: m.device.gpu, mobile: m.device.mobile } : null
         } : null
       };

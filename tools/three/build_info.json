@@ -1,0 +1,20 @@
+{
+  "purpose": "PHASE C 파일럿 — Three.js r160 → r170 → r180 → r188 전역 IIFE(window.THREE) 번들 빌드 원장",
+  "built_at": "2026-12-31 KST",
+  "builder": "tools/three/build_three_iife.mjs (esbuild 0.25.12 · --bundle --format=iife --minify --target=es2018 --legal-comments=none)",
+  "inputs": {
+    "r170": "npm three@0.170.0 build/three.module.js (1,314,681 B)",
+    "r180": "npm three@0.180.0 build/three.module.js (603,113 B) + build/three.core.js (1,403,455 B)",
+    "r188": "npm three@0.188.0 build/three.module.js (675,006 B) + build/three.core.js (1,500,994 B)"
+  },
+  "outputs": [
+    { "file": "vendor/three.r170.global.min.js", "revision": "170", "bytes": 684833, "gzip9": 174662, "sha256": "12f90b860bcc23bdeb9900befdb3cfd5e0e6554d4ae5ed7b04c26d3eeea1c53a" },
+    { "file": "vendor/three.r180.global.min.js", "revision": "180", "bytes": 701156, "gzip9": 178810, "sha256": "41e6eb634aeff905148246bb1e47898b05508deb87b732a07da4def14de6a34b" },
+    { "file": "vendor/three.r188.global.min.js", "revision": "188", "bytes": 761366, "gzip9": 192934, "sha256": "b2f55d02bde9138823f67126aefa0f4a5d6e29a0ef51b81bd8bab55cd9bac522" }
+  ],
+  "baseline_preserved": { "file": "vendor/three.min.js", "revision": "160", "bytes": 1280118, "gzip9": 257429, "sha256": "4e6a45014b04bbe62b2914066be448acbc5b613fd85e541d4309050c8f72c510" },
+  "runtime": {
+    "v1": { "file": "assets/mini3d-runtime.js", "version": "1.0.0", "bytes": 25087, "sha256": "0ff2cf5ad61eba4dfe365581797b593951d97572043fc00de6b0cf28ad3b7ba0" },
+    "v2": { "file": "assets/mini3d-runtime-v2.js", "version": "2.0.0", "bytes": 58529, "gzip9": 15345, "sha256": "75099f273d3a2ca66e6ab389fd0e20f2e8538a3b8ee38d9e9c55e46144fd09b5" }
+  }
+}
