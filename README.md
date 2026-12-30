@@ -68,9 +68,10 @@
 
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 화면 전체(HTML + CSS + JS 인라인 · Phase 3 3D 쇼룸/모션/PickAudio · SEO/OG/JSON-LD · 딥링크 포함) |
+| `index.html` | 화면 전체(HTML + CSS + JS 인라인 · Phase 3 3D 쇼룸/모션/PickAudio · SEO/OG/JSON-LD · 딥링크 · 히스토리 뒤로가기 포함) |
+| `manifest.json` | PWA 매니페스트(`주구's Pick · 실용 가전 비교샵` · `standalone` · `#0B0D12` · 아이콘 192/512) |
 | `assets/og-pick.png` | OG/Twitter 대표 카드 이미지(1200×630) |
-| `assets/favicon.svg` · `assets/apple-touch-icon.png` | 골드 P 아이콘 favicon(64px SVG · 180px PNG) |
+| `assets/favicon.svg` · `assets/icon-192.png` · `assets/icon-512.png` · `assets/apple-touch-icon.png` | 골드 P SVG favicon + 전용 앱 아이콘(쇼핑백·체크 심볼 · 192/512/180px PNG) |
 | `robots.txt` · `sitemap.xml` | `build.py`가 생성하는 검색 색인용 파일(Sitemap 20 URL) |
 | `assets/mini3d-runtime.js` | 공통 Mini3D v1.0.0 런타임(25KB · Phase 1/2와 동일 사본) |
 | `vendor/three.min.js` | Three.js r160(1.28MB · 3D 쇼룸을 처음 열 때만 지연 로드) |
@@ -169,11 +170,31 @@ python3 ../jugu-pick-shop-qa/test_seo.py
 
 - 정적: meta description·canonical·OG/Twitter·JSON-LD(`WebSite`/`ItemList` 15) 데이터 일치, `assets/og-pick.png` 1200×630, `robots.txt`, `sitemap.xml` 20 URL 유효 XML
 - HTTP 200: `/` · `/?sector=life&cat=robot` · `robots.txt` · `sitemap.xml` · `assets/og-pick.png` · `assets/favicon.svg`
-- PC 1280×800 · 모바일 390×844: 15개 카테고리 `?sector=&cat=`(15/15) · `?cat=` 단독(15/15) · `?sector=` 단독 · `?id=` 상품 포커스 · 잘못된 값 8종 폴백 · 탭/섹터 전환 URL `replaceState`(히스토리 증가 0) · 공유/요약 복사 딥링크 · 새로고침 유지 · 가로 넘침 0 · 콘솔/페이지/HTTP 오류 0(총 76개 체크)
+- PC 1280×800 · 모바일 390×844: 15개 카테고리 `?sector=&cat=`(15/15) · `?cat=` 단독(15/15) · `?sector=` 단독 · `?id=` 상품 포커스 · 잘못된 값 8종 폴백 · 탭/섹터 전환 URL 동기화(v3.3 당시 `replaceState` → 2026-12-31부터는 아래 「뒤로가기 = 직전 화면 복귀」의 `pushState` 히스토리로 변경) · 공유/요약 복사 딥링크 · 새로고침 유지 · 가로 넘침 0 · 콘솔/페이지/HTTP 오류 0(총 76개 체크)
 
 - PC 1280×800 · 모바일 390×844에서 3D 쇼룸 열기/회전/휠·버튼 확대/핀/색상/자동 회전/2D 보기/닫기, `webglcontextlost` → 즉시 2D → 타임아웃 폴백 → `3D 다시 시도`, 손실→1.6초 내 복구 → 3D 재개, 저FPS 자동 2D 가드, WebGL 미지원 즉시 2D, 20회 반복 진입·회전·종료(RAF 0 · attach 0 · 컨텍스트 생성=해제), PickAudio 기본 음소거·토글·`localStorage` 유지·새로고침 유지, 모션 클래스·`prefers-reduced-motion`, 가로 넘침 0, 콘솔/페이지 오류 0을 실측합니다(총 58개 체크).
 
 > QA 폴더는 페이지 폴더 밖(`work/jugu-pick-shop-qa/`)에 있습니다. 페이지 폴더 안에 두면 미니앱 번들에 스크린샷까지 딸려 들어가기 때문입니다.
+
+## 앱 아이콘 · manifest.json (2026-12-31)
+
+- `주구's Pick` 전용 PWA 아이콘: 딥 네이비(`#0B0D12`) + 샴페인 골드(`#E7C98A`) 톤, 골드 쇼핑백 + 체크(픽) 심볼.
+  - `assets/icon-192.png` (192×192) · `assets/icon-512.png` (512×512) · `assets/apple-touch-icon.png` (180×180 · 기존 골드 P PNG 교체)
+  - 512 아이콘은 maskable 안전 영역(중심 반지름 80%) 안에 콘텐츠가 들어갑니다.
+  - 생성 스크립트: `../pick_icon_20261231/make_icons.py` (Python Pillow · 4x 슈퍼샘플 · 외부 CDN 0)
+- `manifest.json`: `name` `"주구's Pick · 실용 가전 비교샵"` · `short_name` `"주구's Pick"` · `start_url` `./` · `display` `standalone` · `theme_color`/`background_color` `#0B0D12` · 아이콘 `any`/`maskable`.
+- `index.html` `<head>`: `<link rel="manifest">` · PNG `icon` 192/512 · `apple-touch-icon` 180 · `theme-color` `#0B0D12`.
+
+## 뒤로가기 = 직전 화면 복귀 (2026-12-31)
+
+- 안드로이드 하단 뒤로가기(`popstate`)로 앱을 나가지 않고 **직전 화면으로 돌아갑니다**. 2026-12-25 사용자 원칙(모든 미니웹·GitHub 뒤로가기 = 직전 화면) 반영.
+- 히스토리 항목(`history.state.pickHist = 1`): 섹터·카테고리 이동, 필터 변경/조건 초기화, '쉬운 용어로 보기' 펼침, 3D 쇼룸·관리자 패널·복사 시트 모달 열기.
+  - **3D 쇼룸이 열려 있으면 뒤로가기 = 쇼룸만 닫고 직전 카테고리 유지** → 한 번 더 뒤로가기 = 직전 섹터/카테고리 복귀.
+  - 모달 X·배경·Esc 로 닫으면 `history.back()` 으로 스택을 동기화합니다. 쇼룸 내부 상품 ‹ › 이동은 `replaceState`(뒤로가기는 항상 쇼룸 닫기).
+  - 초기 로드/복원은 `replaceState` 만(초기 push 0) · 같은 상태 연속 클릭은 push 0 · 루트(가장 첫 항목)에서만 일반 브라우저 뒤로가기 허용.
+  - 화면 이동 중에도 `?three=r188`·`?mini3d=v1` 같은 쿼리 플래그를 URL 에 보존합니다.
+- 디버그 API: `window.__PICK__.nav.state()` · `nav.usable()` · `nav.modal()`.
+- Playwright 검증(로컬·라이브): `work/pick_icon_20261231/test_pick_local.py`, `work/pick_icon_20261231/test_pick_live.py` — 결과 `work/pick_icon_20261231/out/`.
 
 ## PHASE C 파일럿 — Mini3D Runtime v2.0.0 + Three.js r188 전역 번들 (2026-12-31)
 

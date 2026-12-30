@@ -2,8 +2,11 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0B0D12">
@@ -1128,14 +1131,207 @@ table.cmp td.nowrap{white-space:nowrap}
     return siteUrl() + '?sector=' + encodeURIComponent(s) + '&cat=' + encodeURIComponent(c);
   }
 
-  /* 탭·섹터 전환 시 주소창 쿼리를 현재 선택으로 조용히 갱신(replaceState · 히스토리 쌓지 않음) */
-  function syncUrl(){
-    if (!state.sector || !state.tab) return;
+  /* ============================================================
+     1.5 뒤로가기(히스토리) — 안드로이드 하단 뒤로가기 = 직전 화면 복귀
+     ------------------------------------------------------------
+     · 화면 전환(섹터·카테고리·필터·용어 펼침)과 모달(3D 쇼룸·관리자·복사 시트) 열기를
+       history.pushState 로 쌓는다. 초기 로드/복원은 replaceState(중복 push 금지),
+       같은 상태가 연속되면 push 하지 않는다.
+     · popstate: 모달이 열려 있으면 그 모달만 닫고(직전 목록 유지), 화면 이동 상태면
+       직전 섹터/카테고리/필터로 복귀. 가장 첫 항목(루트)에서는 일반 브라우저 뒤로가기.
+     · http(s) 가 아니거나 history API 가 막힌 환경(일부 웹뷰)에서는 조용히 비활성(기존 동작 유지).
+     ============================================================ */
+  var HIST_TAG = 1;
+  var histApplying = false;
+  var histUsable = (function(){
     try {
-      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-      var qs = '?sector=' + encodeURIComponent(state.sector) + '&cat=' + encodeURIComponent(state.tab);
-      history.replaceState(null, '', location.pathname + qs + (location.hash || ''));
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
+      if (!window.history || typeof history.pushState !== 'function' || typeof history.replaceState !== 'function') return false;
+      return true;
+    } catch(e){ return false; }
+  })();
+
+  function histGlossaryOpen(){
+    try {
+      var d = document.querySelector('details.glossary');
+      return !!(d && d.open);
+    } catch(e){ return false; }
+  }
+
+  function histSnapshot(modal, srPid, glossaryOpen){
+    return {
+      pickHist: HIST_TAG,
+      sector: state.sector,
+      tab: state.tab,
+      filters: { budget: state.filters.budget, household: state.filters.household, focus: state.filters.focus },
+      modal: modal || null,
+      srPid: srPid || null,
+      glossary: (typeof glossaryOpen === 'boolean') ? glossaryOpen : histGlossaryOpen()
+    };
+  }
+
+  function histSameFilters(a, b){
+    if (!a || !b) return false;
+    return a.budget === b.budget && a.household === b.household && a.focus === b.focus;
+  }
+  function histSameView(a, b){
+    if (!a || !b) return false;
+    return a.sector === b.sector && a.tab === b.tab && histSameFilters(a.filters, b.filters);
+  }
+  function histCurrent(){ try { return history.state; } catch(e){ return null; } }
+  function histIsOurs(st){ return !!(st && st.pickHist === HIST_TAG); }
+
+  function histUrlFor(snap){
+    try {
+      var params = new URLSearchParams(location.search || '');
+      params.delete('id');
+      params.set('sector', snap.sector);
+      params.set('cat', snap.tab);
+      var qs = params.toString();
+      return location.pathname + (qs ? '?' + qs : '') + (location.hash || '');
+    } catch(e){
+      return location.pathname + '?sector=' + encodeURIComponent(snap.sector) + '&cat=' + encodeURIComponent(snap.tab);
+    }
+  }
+
+  /* 화면 전환 push (같은 상태 연속 push 금지 · 초기 로드에서는 호출하지 않음) */
+  function histPushView(opts){
+    if (!histUsable || histApplying) return false;
+    if (!state.sector || !state.tab) return false;
+    try {
+      var snap = histSnapshot(null);
+      var cur = histCurrent();
+      if (opts && opts.replace) {
+        history.replaceState(snap, '', histUrlFor(snap));
+        return true;
+      }
+      if (histIsOurs(cur) && histSameView(cur, snap) && !cur.modal && !cur.glossary) return false;
+      history.pushState(snap, '', histUrlFor(snap));
+      return true;
+    } catch(e){ return false; }
+  }
+
+  function histPushModal(name, pid){
+    if (!histUsable || histApplying) return false;
+    try {
+      var srPid = pid || null;
+      if (!srPid) {
+        try { if (typeof SR !== 'undefined' && SR && SR.isOpen && SR.isOpen()) srPid = SR.pid(); } catch(e){}
+      }
+      var snap = histSnapshot(name, srPid);
+      var cur = histCurrent();
+      if (histIsOurs(cur) && cur.modal === name && cur.srPid === snap.srPid && histSameView(cur, snap) && !!cur.glossary === !!snap.glossary) return false;
+      history.pushState(snap, '', location.pathname + location.search + location.hash);
+      return true;
+    } catch(e){ return false; }
+  }
+
+  /* 3D 쇼룸 안에서 상품 ‹ › 이동: 새 항목을 쌓지 않고 현재 모달 항목의 상품만 갱신(뒤로가기 = 쇼룸 닫기) */
+  function histReplaceSrPid(pid){
+    if (!histUsable || histApplying) return false;
+    try {
+      var cur = histCurrent();
+      if (!histIsOurs(cur) || cur.modal !== 'sr') return false;
+      if (cur.srPid === pid) return false;
+      var snap = histSnapshot('sr', pid);
+      history.replaceState(snap, '', location.href);
+      return true;
+    } catch(e){ return false; }
+  }
+
+  /* 모달을 화면에서 닫을 때(X·배경·Esc) 그 모달용으로 쌓은 히스토리 항목을 되돌린다 */
+  function histCloseModal(name){
+    if (!histUsable || histApplying) return false;
+    try {
+      var cur = histCurrent();
+      if (histIsOurs(cur) && cur.modal === name) {
+        history.back(); /* popstate → 직전 항목 적용(모달 닫힘 상태와 동일) */
+        return true;
+      }
     } catch(e){}
+    return false;
+  }
+
+  function histApplySnapshot(snap){
+    if (!histIsOurs(snap)) return;
+    histApplying = true;
+    try {
+      var targetModal = snap.modal || null;
+      /* 1) 대상이 아닌 모달은 닫는다(히스토리는 건드리지 않음) */
+      if (targetModal !== 'sr' && SR.isOpen()) { try { SR.close(); } catch(e){} }
+      if (targetModal !== 'admin' && state.adminOpen) { try { closeAdmin(); } catch(e){} }
+      if (targetModal !== 'copy' && topModal() === 'copy') { try { hideModal('copy'); } catch(e){} }
+      /* 2) 화면 상태(섹터·카테고리·필터) 복원 */
+      applyViewFromSnapshot(snap);
+      /* 3) 대상 모달 열기/복원 */
+      if (targetModal === 'sr') {
+        var spid = snap.srPid;
+        if (spid && PRODUCT_BY_ID[spid]) {
+          if (!SR.isOpen() || SR.pid() !== spid) { try { SR.open(spid); } catch(e){} }
+        }
+        if (topModal() !== 'sr' && SR.isOpen()) showModal('sr');
+      } else if (targetModal === 'admin') {
+        if (!state.adminOpen) { try { openAdmin(); } catch(e){} }
+        else if (topModal() !== 'admin') showModal('admin');
+      } else if (targetModal === 'copy') {
+        if (topModal() !== 'copy') showModal('copy');
+      }
+      /* 4) '쉬운 용어로 보기' 펼침 상태 */
+      var det = document.querySelector('details.glossary');
+      if (det && det.open !== !!snap.glossary) {
+        try { det.__histSync = true; det.open = !!snap.glossary; } catch(e){}
+      }
+      /* 5) 모달이 하나도 없으면 본문 스크롤 잠금 해제 */
+      if (!targetModal) syncBodyLock();
+    } finally {
+      histApplying = false;
+    }
+  }
+
+  /* 우리가 만든 항목이 아닌 곳으로 popstate 된 경우: URL 쿼리에서 상태를 읽어 안전하게 맞춘다 */
+  function histApplyForeignLocation(){
+    var snap = { pickHist: HIST_TAG, sector: state.sector, tab: state.tab, filters: state.filters, modal: null, srPid: null, glossary: false };
+    try {
+      var q = new URLSearchParams(location.search || '');
+      var s = q.get('sector'), c = q.get('cat'), id = q.get('id');
+      if (id && PRODUCT_BY_ID[id]) {
+        snap.tab = PRODUCT_BY_ID[id].category;
+        snap.sector = sectorOfCat(snap.tab) || snap.sector;
+      } else if (c && CAT_BY_ID[c] && sectorOfCat(c)) {
+        snap.tab = c; snap.sector = sectorOfCat(c);
+      } else if (s && SECTOR_BY_ID[s] && sectorCats(s).length) {
+        snap.sector = s; snap.tab = sectorCats(s)[0];
+      }
+    } catch(e){}
+    histApplySnapshot(snap);
+  }
+
+  if (histUsable) {
+    window.addEventListener('popstate', function(ev){
+      if (histIsOurs(ev.state)) histApplySnapshot(ev.state);
+      else histApplyForeignLocation();
+    });
+  }
+
+  function histInit(){
+    if (!histUsable) return;
+    try {
+      var snap = histSnapshot(null);
+      history.replaceState(snap, '', location.pathname + location.search + location.hash);
+    } catch(e){ histUsable = false; }
+  }
+
+  /* 탭·섹터·필터 전환 후 주소창·히스토리를 현재 선택으로 갱신(직전 화면으로 뒤로가기 가능) */
+  function syncUrl(opts){
+    if (!state.sector || !state.tab) return;
+    if (!histUsable) {
+      try {
+        var qs = '?sector=' + encodeURIComponent(state.sector) + '&cat=' + encodeURIComponent(state.tab);
+        history.replaceState(null, '', location.pathname + qs + (location.hash || ''));
+      } catch(e){}
+      return;
+    }
+    histPushView(opts);
   }
 
   function saveFilters(){ ssSet(SS_FILTERS, JSON.stringify(state.filters)); }
@@ -1561,6 +1757,38 @@ table.cmp td.nowrap{white-space:nowrap}
     renderCategory(state.tab);
   }
 
+  /* popstate 로 돌아온 화면 상태(섹터·카테고리·필터)를 다시 그린다(히스토리·주소는 건드리지 않음) */
+  function applyViewFromSnapshot(snap){
+    if (!snap || !snap.sector || !snap.tab) return false;
+    var sectorOk = !!(SECTOR_BY_ID[snap.sector] && sectorCats(snap.sector).length);
+    var sid = sectorOk ? snap.sector : (SECTORS[0] ? SECTORS[0].id : state.sector);
+    var list = sectorCats(sid);
+    var tid = (CAT_BY_ID[snap.tab] && list.indexOf(snap.tab) >= 0) ? snap.tab : (list[0] || state.tab);
+    var sf = snap.filters || {};
+    var f = {
+      budget: FILTERS.budget.indexOf(sf.budget) >= 0 ? sf.budget : state.filters.budget,
+      household: FILTERS.household.indexOf(sf.household) >= 0 ? sf.household : state.filters.household,
+      focus: FILTERS.focus.indexOf(sf.focus) >= 0 ? sf.focus : state.filters.focus
+    };
+    var sChanged = state.sector !== sid;
+    var tChanged = state.tab !== tid;
+    var fChanged = !histSameFilters(state.filters, f);
+    if (!sChanged && !tChanged && !fChanged) return false;
+    state.sector = sid; state.tab = tid;
+    ssSet(SS_SECTOR, sid); ssSet(SS_TAB, tid);
+    if (fChanged) { state.filters = f; saveFilters(); }
+    state.pendingMotion = (sChanged || tChanged) ? 'switch' : 'filter';
+    renderSectorBar();
+    renderTabs();
+    updateChrome();
+    renderMain();
+    renderHeadMeta();
+    if (sChanged || tChanged) {
+      try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch(e){ try { window.scrollTo(0, 0); } catch(e2){} }
+    }
+    return true;
+  }
+
   function render(){
     renderSectorBar();
     renderTabs();
@@ -1698,6 +1926,7 @@ table.cmp td.nowrap{white-space:nowrap}
     var area = document.getElementById('copyArea');
     area.value = text;
     showModal('copy');
+    histPushModal('copy');
     setTimeout(function(){
       try { area.focus(); area.select(); area.setSelectionRange(0, text.length); } catch(e){}
     }, 30);
@@ -1795,6 +2024,7 @@ table.cmp td.nowrap{white-space:nowrap}
         renderTabs();
         renderCategory(state.tab);
         renderHeadMeta();
+        syncUrl();
       }
       return;
     }
@@ -1808,6 +2038,7 @@ table.cmp td.nowrap{white-space:nowrap}
       renderTabs();
       renderCategory(state.tab);
       renderHeadMeta();
+      syncUrl();
       showToast('조건을 초기화했습니다');
       return;
     }
@@ -2031,6 +2262,7 @@ table.cmp td.nowrap{white-space:nowrap}
   function openAdmin(){
     state.adminOpen = true;
     showModal('admin');
+    histPushModal('admin');
     var pin = getPin();
     if (pin && ssGet(SS_UNLOCKED) !== '1') {
       state.adminUnlocked = false;
@@ -2050,6 +2282,12 @@ table.cmp td.nowrap{white-space:nowrap}
     state.adminOpen = false;
     hideModal('admin');
     if (getPin()) { ssDel(SS_UNLOCKED); state.adminUnlocked = false; }
+    histCloseModal('admin');
+  }
+
+  function closeCopySheet(){
+    hideModal('copy');
+    histCloseModal('copy');
   }
 
   function tryUnlock(){
@@ -2111,7 +2349,7 @@ table.cmp td.nowrap{white-space:nowrap}
 
   /* 복사 실패 시트 */
   document.getElementById('copyClose').addEventListener('click', function(){
-    hideModal('copy');
+    closeCopySheet();
   });
   document.getElementById('copySelect').addEventListener('click', function(){
     var area = document.getElementById('copyArea');
@@ -2119,7 +2357,7 @@ table.cmp td.nowrap{white-space:nowrap}
     showToast('전체 선택됨 · 길게 눌러 복사하세요');
   });
   document.getElementById('copyBackdrop').addEventListener('click', function(ev){
-    if (ev.target === this) hideModal('copy');
+    if (ev.target === this) closeCopySheet();
   });
 
   document.addEventListener('keydown', function(ev){
@@ -2128,8 +2366,26 @@ table.cmp td.nowrap{white-space:nowrap}
     if (!tm) return;
     if (tm === 'sr') SR.close();
     else if (tm === 'admin') closeAdmin();
-    else if (tm === 'copy') hideModal('copy');
+    else if (tm === 'copy') closeCopySheet();
   });
+
+  /* '쉬운 용어로 보기' 펼침도 히스토리 항목 — 뒤로가기로 접힌다(toggle 은 버블하지 않아 capture) */
+  document.addEventListener('toggle', function(ev){
+    var t = ev.target;
+    if (!t || !t.classList || !t.classList.contains('glossary')) return;
+    if (t.__histSync) { t.__histSync = false; return; }
+    if (histApplying || !histUsable) return;
+    try {
+      var cur = histCurrent();
+      if (t.open) {
+        var snap = histSnapshot(null, null, true);
+        if (histIsOurs(cur) && cur.modal === null && histSameView(cur, snap) && cur.glossary) return;
+        history.pushState(snap, '', location.pathname + location.search + location.hash);
+      } else if (histIsOurs(cur) && cur.glossary && !cur.modal) {
+        history.back();
+      }
+    } catch(e){}
+  }, true);
 
   /* ============================================================
      7.5 Phase 3 — PickAudio (Web Audio UI 사운드) · 모션 · 3D 쇼룸 (Mini3D shop)
@@ -3533,6 +3789,8 @@ table.cmp td.nowrap{white-space:nowrap}
       if (!wasOpen) S.renderCount = 0;
 
       if (typeof showModal === 'function') showModal('sr'); else srBackdrop.hidden = false;
+      /* 히스토리: 처음 열 때 항목 push(뒤로가기 = 쇼룸만 닫기) · 상품 ‹ › 이동은 현재 항목의 상품만 갱신 */
+      try { if (!wasOpen) histPushModal('sr', pid); else histReplaceSrPid(pid); } catch(e){}
       renderShowroomStatic();
       refreshProductNav();
       PickAudio.play('open3d');
@@ -3574,6 +3832,7 @@ table.cmp td.nowrap{white-space:nowrap}
       if (!S.open) return false;
       closeInternal();
       PickAudio.play('close3d');
+      try { histCloseModal('sr'); } catch(e){}
       return true;
     }
     function setAuto(on){
@@ -3660,13 +3919,17 @@ table.cmp td.nowrap{white-space:nowrap}
           PickAudio.play('compare');
           closeInternal();
           if (CAT_BY_ID[cid]) {
+            state.sector = sectorOfCat(cid) || state.sector;
             state.tab = cid;
+            ssSet(SS_SECTOR, state.sector);
             ssSet(SS_TAB, cid);
+            renderSectorBar();
             renderTabs();
             state.pendingMotion = 'switch';
             renderCategory(cid);
             renderHeadMeta();
-            syncUrl();
+            /* 쇼룸 항목을 목록 항목으로 교체(뒤로가기 = 쇼룸 열기 전 화면) */
+            syncUrl({ replace: true });
           }
           setTimeout(function(){
             var cmp = document.getElementById('cmp');
@@ -3692,7 +3955,7 @@ table.cmp td.nowrap{white-space:nowrap}
     }
 
     return {
-      init: init, open: open, close: close, isOpen: function(){ return S.open; },
+      init: init, open: open, close: close, isOpen: function(){ return S.open; }, pid: function(){ return S.pid; },
       rotate: rotateBy, zoomBy: zoomBy, setAuto: setAuto, resetView: resetView,
       set2d: set2d, retry3D: retry3D, loseContext: loseContext, restoreContext: restoreContext,
       setPin: setPin, setColor: setColor, stepProduct: stepProduct, state: state
@@ -3701,6 +3964,11 @@ table.cmp td.nowrap{white-space:nowrap}
 
   window.__PICK__ = {
     version: '3.4.0-showroom',
+    nav: {
+      usable: function(){ return histUsable; },
+      state: function(){ return histCurrent(); },
+      modal: function(){ return topModal(); }
+    },
     deepLink: {
       shareUrl: function(){ return deepLinkUrl(); },
       state: function(){ return { sector: state.sector, cat: state.tab }; },
@@ -3773,6 +4041,7 @@ table.cmp td.nowrap{white-space:nowrap}
   state.pendingMotion = 'switch';
   render();
   SR.init();
+  histInit();
   if (DEEPLINK_MISS) showToast(DEEPLINK_MISS === 'product' ? '주소의 상품을 찾을 수 없어 기본 목록으로 이동했습니다' : '주소의 카테고리를 찾을 수 없어 기본 목록으로 이동했습니다');
   /* ?id=<상품id> 딥링크: 고정 카테고리 바 바로 아래로 해당 상품 카드 스크롤 + 플래시 */
   if (INITIAL.productId) {
