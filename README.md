@@ -249,3 +249,14 @@ node tests/mini3d_v2_node_test.mjs          # Mini3D v2 Node 단위 테스트 25
 - High 비용(SwiftShader 실측, 헤어드라이기): draw 12→15 · triangle 1,804→2,286(+482, 데코 링 2 + AO 1개) · 텍스처 6→18. Low 는 12/1,804 그대로.
 - QA: `work/pick_3d_reality_20270101/` — `out/matrix_all.json`(24/24 PASS), `shots/`(전/후 PC 1280×800·MO 390×844 High/Low), 기존 v3.5 회귀 `qa/test_regress.py` 33/33 PASS, `node tests/mini3d_v2_node_test.mjs` 25/25 PASS.
 - 롤백: `index.html` 의 `<script src="assets/pick-reality.js">` 한 줄과 `S.reality` 호출부(6곳)를 빼면 이전 상태로 돌아갑니다(파일은 남겨도 무해).
+
+## 인앱 상품 검색 (v3.7 · 2027-01-01)
+
+- `index.html` 상단(섹터 필 아래·카테고리 탭 바 위)에 59종 통합 검색창(`#productSearch`)을 추가했습니다.
+  - **PC 1280px+**: 섹터 필 아래 1행(검색창 + 오른쪽 결과 건수) · **모바일 390px**: 검색창 전체 너비 단독 행, 건수는 아래 줄.
+  - **검색 대상**: 상품명·브랜드·모델·포지션·태그라인·카테고리/섹터 이름(키워드). 대소문자·공백 무시 — 소문자로 바꾸고 공백으로 토큰을 나눈 AND 매칭이며, `LG그램`처럼 붙여 쓴 복합어는 2글자 이상 조각으로 나눠 모두 발견되면 일치로 봅니다.
+  - 결과는 관련도(브랜드·상품명 우선) 순으로 카테고리 배지·섹터·가격·태그라인을 함께 보여 줍니다. **건수 표시**(`검색 결과 N건` / 빈 검색어 `전체 59종`), 0건이면 안내 문구 + `검색어 지우기` 버튼, 입력창 `✕` 버튼·`Esc`로 지우기.
+  - **히스토리 규약**: 검색 입력 자체는 URL·history를 바꾸지 않고(`state.query`), 결과를 누르면 기존 `renderCategory` + `syncUrl()` → `histPushView`/`histSnapshot`(`pickHist:1`) 경로로 해당 상품 카테고리로 이동한 뒤 카드로 스크롤·플래시합니다. 같은 화면이면 중복 push 없음, 뒤로가기 = 직전 화면 복귀. 섹터·탭·필터·하단 바·popstate로 이동하면 검색어가 자동으로 비워집니다.
+  - 기존 59종 데이터·제휴 링크·TOP3 추천·필터·비교표·3D 쇼룸(`Mini3D v2`/`pick-reality.js`)·딥링크(`?sector=&cat=&id=`)·`localStorage` 키는 그대로입니다.
+- 앱 버전: `window.__PICK__.version = 3.7.0-search`
+- QA: `work/pick_search_20270101/qa/test_search.py` — **59/59 PASS**(PC 1280·MO 390·`file://` 오프라인·59종 전수 매칭·오버플로 0·콘솔 에러 0·3D 쇼룸 회귀), 결과 `out/search_qa.json`, 스크린샷 `shots/`.

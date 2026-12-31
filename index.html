@@ -203,6 +203,39 @@ ul{padding:0;list-style:none}
 .sector[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold);}
 .sector[aria-pressed="true"] .sec-n{color:var(--gold)}
 
+/* ---------- product search (v3.7) ---------- */
+.search-row{display:flex;align-items:center;gap:10px;margin:6px 0 8px;min-width:0}
+.search-box{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px 0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);transition:border-color .15s, box-shadow .15s}
+.search-box:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgb(231 201 138 / .14)}
+.search-ic{flex:0 0 auto;font-size:15px;line-height:1;color:var(--faint);pointer-events:none}
+.search-input{flex:1 1 auto;min-width:0;height:44px;padding:0;border:0;outline:0;background:transparent;color:var(--ink);font-size:14px;font-weight:600;letter-spacing:-.01em}
+.search-input::placeholder{color:var(--faint);font-weight:500}
+.search-input::-webkit-search-cancel-button,.search-input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.search-clear{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--fill);border:1px solid var(--line);color:var(--quiet);font-size:14px;font-weight:700;line-height:1;touch-action:manipulation}
+.search-clear:hover{color:var(--white);border-color:var(--line-2)}
+.search-count{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--quiet);white-space:nowrap;font-variant-numeric:tabular-nums}
+.search-count.is-zero{color:var(--bad)}
+@media (max-width:759px){
+  .search-row{flex-direction:column;align-items:stretch;gap:4px}
+  .search-box{width:100%}
+  .search-clear{width:44px;height:44px}
+  .search-count{align-self:flex-start;padding-left:6px}
+}
+/* 검색 결과 목록 */
+.s-results{display:grid;gap:8px;margin-top:10px}
+@media (min-width:840px){ .s-results{grid-template-columns:repeat(2, minmax(0,1fr))} }
+.s-item{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .15s, background-color .15s, transform .12s;touch-action:manipulation}
+.s-item:hover{border-color:var(--gold);background:var(--card-2)}
+.s-item:active{transform:scale(.99)}
+.s-item-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.s-cat{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold);font-size:12px;font-weight:800;white-space:nowrap}
+.s-sec{font-size:12px;font-weight:700;color:var(--faint);white-space:nowrap}
+.s-price{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--white);white-space:nowrap}
+.s-name{font-size:15px;font-weight:800;line-height:1.35;color:var(--white);letter-spacing:-.01em}
+.s-name b{color:var(--gold);font-weight:800;margin-right:4px}
+.s-tag{font-size:12.5px;line-height:1.4;color:var(--quiet);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.s-empty-actions{margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+
 /* ---------- disclosure ---------- */
 .disclosure{
   display:flex;gap:6px;align-items:flex-start;
@@ -775,6 +808,16 @@ table.cmp td.nowrap{white-space:nowrap}
 
   <nav class="sectors" id="sectors" aria-label="섹터 선택"></nav>
 
+  <!-- 인앱 상품 검색 (v3.7): 59종 이름·브랜드·태그라인·카테고리 — 입력해도 URL·history 는 바뀌지 않음 -->
+  <div class="search-row" id="searchRow" role="search" aria-label="상품 검색">
+    <div class="search-box">
+      <span class="search-ic" aria-hidden="true">🔎</span>
+      <input id="productSearch" class="search-input" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="상품명·브랜드·특징 검색 (예: 공기청정기, LG, 저소음)" aria-label="상품 검색" aria-controls="main">
+      <button id="searchClear" class="search-clear" type="button" aria-label="검색어 지우기" title="검색어 지우기" data-clear-search hidden>✕</button>
+    </div>
+    <span class="search-count" id="searchCount" role="status" aria-live="polite"></span>
+  </div>
+
   <div class="tabs-bar" id="tabsBar">
     <nav class="tabs" id="tabs" role="tablist" aria-label="카테고리"></nav>
   </div>
@@ -1122,6 +1165,7 @@ table.cmp td.nowrap{white-space:nowrap}
     sector: INITIAL.sector,
     tab: INITIAL.tab,
     filters: loadFilters(),
+    query: '',
     adminOpen: false,
     adminUnlocked: false,
     pendingMotion: null
@@ -1337,6 +1381,137 @@ table.cmp td.nowrap{white-space:nowrap}
   }
 
   function saveFilters(){ ssSet(SS_FILTERS, JSON.stringify(state.filters)); }
+
+  /* ============================================================
+     2.5 인앱 상품 검색 (v3.7) — 59종 이름·브랜드·태그라인·카테고리
+     ------------------------------------------------------------
+     · 검색은 현재 화면의 목록만 바꾸고 URL·history 는 건드리지 않는다(state.query).
+     · 대소문자·공백 무시: 소문자로 바꾸고 공백으로 토큰을 나눠 AND 매칭(한글 부분어 포함 · 붙여 쓴 복합어는 조각 매칭).
+     · 결과 클릭은 기존 이동 경로(renderCategory + syncUrl → histPushView/pickHist)를 그대로 쓴다.
+     ============================================================ */
+  var searchInputEl = document.getElementById('productSearch');
+  var searchClearEl = document.getElementById('searchClear');
+  var searchCountEl = document.getElementById('searchCount');
+
+  function searchNorm(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+
+  var SEARCH_INDEX = PRODUCTS.map(function(p, idx){
+    var cat = CAT_BY_ID[p.category] || {};
+    var ui = CAT_UI[p.category] || {};
+    var sec = SECTOR_BY_ID[sectorOfCat(p.category)] || {};
+    var name = searchNorm(p.name);
+    var brand = searchNorm(p.brand);
+    var tagline = searchNorm(p.tagline);
+    var catName = searchNorm((cat.name || '') + ' ' + (ui.short || ''));
+    var rest = searchNorm([p.model, p.position, sec.name || ''].join(' '));
+    return {
+      p: p, idx: idx, name: name, brand: brand, tagline: tagline, catName: catName,
+      all: [brand, name, tagline, catName, rest].join('|')
+    };
+  });
+
+  /* 토큰 하나가 상품 문자열에 있는지 — 통째 부분일치, 또는 공백 없이 붙여 쓴 경우(예: LG그램 = LG + 그램)
+     구분 가능한 조각(2글자 이상)으로 나눠 모두 발견되면 일치로 본다. */
+  function searchTokenMatch(tk, hay){
+    if (hay.indexOf(tk) >= 0) return true;
+    var n = tk.length;
+    if (n < 4) return false;
+    var dp = [true];
+    for (var i = 1; i <= n; i++) dp[i] = false;
+    for (var i = 0; i < n; i++) {
+      if (!dp[i]) continue;
+      for (var j = i + 2; j <= n; j++) {
+        if (hay.indexOf(tk.slice(i, j)) >= 0) dp[j] = true;
+      }
+    }
+    return dp[n];
+  }
+
+  var searchCache = { q: null, tokens: [], list: [] };
+  function searchProducts(query){
+    var raw = String(query == null ? '' : query);
+    if (searchCache.q === raw) return searchCache.list;
+    var tokens = raw.toLowerCase().split(/\s+/).filter(function(t){ return t.length > 0; });
+    var list = [];
+    if (tokens.length) {
+      SEARCH_INDEX.forEach(function(e){
+        for (var i = 0; i < tokens.length; i++) { if (!searchTokenMatch(tokens[i], e.all)) return; }
+        var score = 0;
+        tokens.forEach(function(tk){
+          if (searchTokenMatch(tk, e.brand)) score += 4;
+          if (searchTokenMatch(tk, e.name)) score += 3;
+          if (searchTokenMatch(tk, e.tagline)) score += 1;
+          if (searchTokenMatch(tk, e.catName)) score += 1;
+        });
+        list.push({ p: e.p, score: score, idx: e.idx });
+      });
+      list.sort(function(a, b){ return (b.score - a.score) || (a.idx - b.idx); });
+    }
+    searchCache = { q: raw, tokens: tokens, list: list };
+    return list;
+  }
+
+  function searchActive(){ return String(state.query || '').trim().length > 0; }
+
+  function updateSearchChrome(){
+    var active = searchActive();
+    var n = active ? searchProducts(state.query).length : 0;
+    if (searchClearEl) searchClearEl.hidden = !(String(state.query || '').length > 0);
+    if (searchCountEl) {
+      searchCountEl.textContent = active ? ('검색 결과 ' + n + '건') : ('전체 ' + PRODUCTS.length + '종');
+      searchCountEl.classList.toggle('is-zero', active && n === 0);
+    }
+  }
+
+  function setSearchQuery(v){
+    state.query = String(v == null ? '' : v);
+    if (searchInputEl && searchInputEl.value !== state.query) searchInputEl.value = state.query;
+    updateSearchChrome();
+  }
+
+  /* 검색어만 비운다(렌더·history 는 호출한 쪽에서 처리). 비웠으면 true. */
+  function clearSearch(refocus){
+    var had = !!(state.query || (searchInputEl && searchInputEl.value));
+    state.query = '';
+    if (searchInputEl) {
+      searchInputEl.value = '';
+      if (refocus) { try { searchInputEl.focus(); } catch(e){} }
+    }
+    updateSearchChrome();
+    return had;
+  }
+
+  function renderSearch(results){
+    var q = String(state.query || '').trim();
+    var n = results.length;
+    var headHtml = '<div class="cat-head">' +
+      '<div class="cat-title"><h2>검색 결과</h2><span class="count">' + n + '건</span></div>' +
+      '<p class="cat-tagline">‘' + esc(q) + '’ — 상품명·브랜드·태그라인·카테고리에서 찾았습니다. 전체 ' + PRODUCTS.length + '종 기준.</p>' +
+    '</div>';
+    if (!n) {
+      mainEl.innerHTML = headHtml +
+        '<div class="card empty-state" role="status"><b>‘' + esc(q) + '’에 맞는 상품이 없습니다</b>' +
+        '다른 검색어로 찾아보세요. 예: 공기청정기 · LG · 저소음 · 캐리어 · 안전화' +
+        '<div class="s-empty-actions"><button class="btn ghost" type="button" data-clear-search>검색어 지우기</button></div></div>';
+      return;
+    }
+    mainEl.innerHTML = headHtml +
+      '<section class="s-results" aria-label="상품 검색 결과 ' + n + '건">' +
+      results.map(function(r){
+        var p = r.p;
+        var cat = CAT_BY_ID[p.category] || { name: '' };
+        var ui = CAT_UI[p.category] || { icon: '•' };
+        var sec = SECTOR_BY_ID[sectorOfCat(p.category)] || {};
+        return '<button class="s-item" type="button" data-goto-product="' + esc(p.id) + '" aria-label="' + esc(p.brand + ' ' + p.name + ' · ' + cat.name + ' 카테고리로 이동') + '">' +
+          '<span class="s-item-top"><span class="s-cat"><span aria-hidden="true">' + ui.icon + '</span>' + esc(cat.name) + '</span>' +
+          (sec.name ? '<span class="s-sec">' + esc(sec.name) + '</span>' : '') +
+          '<span class="s-price">' + esc(p.priceText) + '</span></span>' +
+          '<span class="s-name"><b>' + esc(p.brand) + '</b>' + esc(p.name) + '</span>' +
+          '<span class="s-tag">' + esc(p.tagline) + '</span>' +
+        '</button>';
+      }).join('') +
+      '</section>';
+  }
 
   /* ============================================================
      2. 링크 해석 & 유지비/점수
@@ -1756,6 +1931,7 @@ table.cmp td.nowrap{white-space:nowrap}
       ssSet(SS_TAB, state.tab);
       renderTabs();
     }
+    if (searchActive()) { renderSearch(searchProducts(state.query)); return; }
     renderCategory(state.tab);
   }
 
@@ -1775,7 +1951,8 @@ table.cmp td.nowrap{white-space:nowrap}
     var sChanged = state.sector !== sid;
     var tChanged = state.tab !== tid;
     var fChanged = !histSameFilters(state.filters, f);
-    if (!sChanged && !tChanged && !fChanged) return false;
+    var qChanged = clearSearch(false);
+    if (!sChanged && !tChanged && !fChanged && !qChanged) return false;
     state.sector = sid; state.tab = tid;
     ssSet(SS_SECTOR, sid); ssSet(SS_TAB, tid);
     if (fChanged) { state.filters = f; saveFilters(); }
@@ -1796,6 +1973,7 @@ table.cmp td.nowrap{white-space:nowrap}
     renderTabs();
     updateChrome();
     renderDisclosure();
+    updateSearchChrome();
     renderMain();
     renderHeadMeta();
     syncDisclosureSwitch();
@@ -1947,6 +2125,7 @@ table.cmp td.nowrap{white-space:nowrap}
      ============================================================ */
   function setSector(id){
     if (!SECTOR_BY_ID[id]) id = 'life';
+    clearSearch(false);
     state.sector = id;
     ssSet(SS_SECTOR, id);
     var list = sectorCats(id);
@@ -1967,6 +2146,7 @@ table.cmp td.nowrap{white-space:nowrap}
 
   function navTo(target){
     if (target === 'share') { sharePage(); return; }
+    if (clearSearch(false)) renderMain();
     if (target === 'cmp') { revealCompare(); PickAudio.play('compare'); }
     var list = sectorCats(state.sector);
     if (list.indexOf(state.tab) < 0) {
@@ -1985,6 +2165,38 @@ table.cmp td.nowrap{white-space:nowrap}
     var t = ev.target.closest ? ev.target.closest('button, a') : null;
     if (!t) return;
 
+    /* 검색어 지우기 (검색창 × · 0건 안내 버튼) */
+    if (t.hasAttribute('data-clear-search')) {
+      PickAudio.play('tap');
+      clearSearch(true);
+      renderMain();
+      return;
+    }
+
+    /* 검색 결과 클릭 → 해당 상품 카테고리로 이동 (기존 pushState·pickHist 규약 그대로) */
+    if (t.hasAttribute('data-goto-product')) {
+      var gpId = t.getAttribute('data-goto-product');
+      var gp = PRODUCT_BY_ID[gpId];
+      if (gp && CAT_BY_ID[gp.category]) {
+        var gpSector = sectorOfCat(gp.category) || state.sector;
+        clearSearch(false);
+        state.sector = gpSector;
+        state.tab = gp.category;
+        ssSet(SS_SECTOR, gpSector);
+        ssSet(SS_TAB, gp.category);
+        state.pendingMotion = 'switch';
+        PickAudio.play('recommend');
+        renderSectorBar();
+        renderTabs();
+        updateChrome();
+        renderCategory(gp.category);
+        renderHeadMeta();
+        syncUrl();
+        focusCard(gpId, true);
+      }
+      return;
+    }
+
     /* 섹터 */
     if (t.hasAttribute('data-sector')) {
       setSector(t.getAttribute('data-sector'));
@@ -2001,6 +2213,7 @@ table.cmp td.nowrap{white-space:nowrap}
     if (t.hasAttribute('data-tab')) {
       var tab = t.getAttribute('data-tab');
       if (CAT_BY_ID[tab]) {
+        clearSearch(false);
         state.tab = tab;
         state.pendingMotion = 'switch';
         PickAudio.play('tap');
@@ -2019,6 +2232,7 @@ table.cmp td.nowrap{white-space:nowrap}
       var g = t.getAttribute('data-filter-group');
       var v = t.getAttribute('data-filter-value');
       if (state.filters[g] !== v) {
+        clearSearch(false);
         state.filters[g] = v;
         state.pendingMotion = 'filter';
         PickAudio.play('select');
@@ -2033,6 +2247,7 @@ table.cmp td.nowrap{white-space:nowrap}
 
     /* 조건 초기화 */
     if (t.hasAttribute('data-reset-filters')) {
+      clearSearch(false);
       state.filters = { budget: DEFAULTS.budget, household: DEFAULTS.household, focus: DEFAULTS.focus };
       state.pendingMotion = 'filter';
       PickAudio.play('select');
@@ -3990,7 +4205,7 @@ table.cmp td.nowrap{white-space:nowrap}
   })();
 
   window.__PICK__ = {
-    version: '3.6.0-reality-high',
+    version: '3.7.0-search',
     nav: {
       usable: function(){ return histUsable; },
       state: function(){ return histCurrent(); },
@@ -4062,30 +4277,54 @@ table.cmp td.nowrap{white-space:nowrap}
   /* ============================================================
      8. 시작
      ============================================================ */
+  /* 상품 카드로 스크롤 + 플래시 (?id= 딥링크 · 검색 결과 클릭 공용) */
+  function focusCard(pid, smooth){
+    var card = document.getElementById('p-' + pid);
+    if (!card) return false;
+    try {
+      if (smooth && !reducedMotion() && card.scrollIntoView) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        var tabsBarEl = document.getElementById('tabsBar');
+        var stickyOffset = (tabsBarEl ? tabsBarEl.getBoundingClientRect().height : 0) + 12;
+        var cardTopAbs = card.getBoundingClientRect().top + window.pageYOffset - stickyOffset;
+        var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo(0, Math.max(0, Math.min(maxScroll, cardTopAbs)));
+      }
+    } catch(e){ try { card.scrollIntoView({ block: 'start' }); } catch(e2){} }
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    return true;
+  }
+
+  function initSearch(){
+    if (!searchInputEl) return;
+    searchInputEl.addEventListener('input', function(){
+      setSearchQuery(searchInputEl.value);
+      renderMain();
+    });
+    searchInputEl.addEventListener('keydown', function(ev){
+      if (ev.key === 'Escape' && (searchInputEl.value || state.query)) {
+        ev.preventDefault();
+        clearSearch(true);
+        renderMain();
+      }
+    });
+    updateSearchChrome();
+  }
+
   buildAffRows();
   syncSoundButton();
   bindFirstGesture();
   state.pendingMotion = 'switch';
   render();
+  initSearch();
   SR.init();
   histInit();
   if (DEEPLINK_MISS) showToast(DEEPLINK_MISS === 'product' ? '주소의 상품을 찾을 수 없어 기본 목록으로 이동했습니다' : '주소의 카테고리를 찾을 수 없어 기본 목록으로 이동했습니다');
   /* ?id=<상품id> 딥링크: 고정 카테고리 바 바로 아래로 해당 상품 카드 스크롤 + 플래시 */
-  if (INITIAL.productId) {
-    var linkedCard = document.getElementById('p-' + INITIAL.productId);
-    if (linkedCard) {
-      try {
-        var tabsBarEl = document.getElementById('tabsBar');
-        var stickyOffset = (tabsBarEl ? tabsBarEl.getBoundingClientRect().height : 0) + 12;
-        var cardTopAbs = linkedCard.getBoundingClientRect().top + window.pageYOffset - stickyOffset;
-        var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        window.scrollTo(0, Math.max(0, Math.min(maxScroll, cardTopAbs)));
-      } catch(e){ try { linkedCard.scrollIntoView({ block: 'start' }); } catch(e2){} }
-      linkedCard.classList.remove('flash');
-      void linkedCard.offsetWidth;
-      linkedCard.classList.add('flash');
-    }
-  }
+  if (INITIAL.productId) focusCard(INITIAL.productId, false);
 })();
 </script>
 </body>
