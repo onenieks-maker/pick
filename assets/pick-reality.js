@@ -394,6 +394,7 @@
         m.scale.set(w, d, 1);
         m.position.set(0, 0.02, 0);
         m.renderOrder = 2; m.name = '__pr_ao';
+        m.userData.__skip = true;   /* PickReality 가 직접 수명 관리 — Mini3D 리소스 트래커의 자동 dispose 대상에서 제외 */
         var parent = opts.modelRoot || scene;
         parent.add(m);
         ctl.ao = m; ctl.aoCount++; TOT.aoBuilt++;
@@ -424,6 +425,7 @@
       var ringGeo = new T.RingGeometry(1.16, 1.36, 120, 1); ringGeo.__pickReality = true;
       var woodMesh = new T.Mesh(ringGeo, woodMat);
       woodMesh.rotation.x = -Math.PI / 2; woodMesh.position.y = 0.008; woodMesh.name = '__pr_wood_inlay'; woodMesh.renderOrder = 0;
+      woodMesh.userData.__skip = true;   /* PickReality 소유 — Mini3D 트래커 자동 dispose 제외 */
       scene.add(woodMesh); ctl.decor.push(woodMesh); ctl.decorCount++;
 
       var trimMat = new T.MeshStandardMaterial({ color: 0xE7C98A, roughness: 0.24, metalness: 0.85, envMapIntensity: 1.25 });
@@ -431,6 +433,7 @@
       var trimGeo = new T.RingGeometry(1.364, 1.386, 120, 1); trimGeo.__pickReality = true;
       var trimMesh = new T.Mesh(trimGeo, trimMat);
       trimMesh.rotation.x = -Math.PI / 2; trimMesh.position.y = 0.010; trimMesh.name = '__pr_gold_trim';
+      trimMesh.userData.__skip = true;
       scene.add(trimMesh); ctl.decor.push(trimMesh); ctl.decorCount++;
     }
 
