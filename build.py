@@ -26,7 +26,7 @@ INDEX_HTML = ROOT / "index.html"
 OG_IMAGE = ROOT / "assets" / "og-pick.png"
 FAVICON = ROOT / "assets" / "favicon.svg"
 SITE_URL = "https://onenieks-maker.github.io/pick/"
-LASTMOD = "2026-12-28"
+LASTMOD = "2027-01-01"
 OG_SIZE = (1200, 630)
 
 REQUIRED_PRODUCT_FIELDS = [

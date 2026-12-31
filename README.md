@@ -74,6 +74,8 @@
 | `assets/favicon.svg` · `assets/icon-192.png` · `assets/icon-512.png` · `assets/apple-touch-icon.png` | 골드 P SVG favicon + 전용 앱 아이콘(쇼핑백·체크 심볼 · 192/512/180px PNG) |
 | `robots.txt` · `sitemap.xml` | `build.py`가 생성하는 검색 색인용 파일(Sitemap 20 URL) |
 | `assets/mini3d-runtime.js` | 공통 Mini3D v1.0.0 런타임(25KB · Phase 1/2와 동일 사본) |
+| `assets/mini3d-runtime-v2.js` | Mini3D Runtime v2.0.0(기본 사용 · 프로파일 4종·레코드별 품질·리소스 트래커) |
+| `assets/pick-reality.js` | High 전용 3D 리얼리티 레이어 `PickReality` — 절차적 PMREM 환경맵(`fromScene`)·PBR `CanvasTexture`(대리석·원목·브러시드 금속·래커·무광·아크릴)·접지 AO·노출/조명 밸런스(외부 HDR/CDN 0, Low/Medium 무영향) |
 | `vendor/three.min.js` | Three.js r160(1.28MB · 3D 쇼룸을 처음 열 때만 지연 로드) |
 | `data/products.json` | **상품 데이터 원본** (가격·스펙·장단점·카테고리·`sectors`) |
 | `data/products.js` | `build.py`가 만드는 오프라인 번들(파일로 직접 열거나 미니앱에서도 로드됨) |
@@ -227,3 +229,23 @@ node tests/mini3d_v2_node_test.mjs          # Mini3D v2 Node 단위 테스트 25
 
 1. 기본(플래그 없음)은 r160 + v2 이므로 three 롤백은 플래그를 빼거나 `?mini3d=v1` 만 붙이면 됩니다.
 2. 코드 롤백: `git revert <커밋>` 또는 `feature/mini3d-v2-three-pilot` 브랜치를 버리고 `main`(`7e76149`) 유지. `vendor/three.min.js`·`assets/mini3d-runtime.js` 는 삭제하지 않았습니다.
+
+## 3D 리얼리티 업그레이드 3단계 — High 품질 전용 (v3.6 · 2027-01-01)
+
+사용자가 승인한 「3D 리얼리티 업그레이드(High 품질 전용)」 3단계(마지막 단계)로, `ENV` 1단계(`31bad8a`)·`JuGu` 2단계에 이어 `pick` 쇼룸에 High 전용 리얼리티 레이어를 넣었습니다. **High 품질에서만** 동작하며 Low/Medium 은 기존과 동일(리얼리티 비활성·리소스 0·픽셀 동일)합니다.
+
+| 요소 | 구현 (`assets/pick-reality.js` · `window.PickReality`) |
+|---|---|
+| 절차적 환경맵 | `PMREMGenerator.fromScene()` — 어두운 스튜디오 셸 + 천장 웜 키 소프트박스 + 쿨 필 + 쿨 림 스트립 + 샴페인 골드 액센트 + 갠트리 스포트(HDR 컬러 패널) → `scene.environment` |
+| 절차적 PBR 텍스처 | 대리석 바닥(albedo/roughness/bump · 결 vein 도메인 워프), 호두나무 원목 인레이(albedo/roughness/bump · 나이테+섬유), 모델 재질별 마이크로 디테일 — 브러시드 금속(금속 성분 높음)·래커(클리어코트/오렌지필)·무광 그레인·아크릴(투명 유리) bump+roughness `CanvasTexture` |
+| 접지 AO | 방사형 그라디언트 AO 데칼을 상품 발자국(`S.modelFoot`)에 맞춰 스케일해 `__pr_ao` 로 부착(모델 교체마다 재부착) |
+| 디스플레이 베이스 | 원목 인레이 링(`__pr_wood_inlay` 1.16~1.36R) + 골드 헤어라인 트림(`__pr_gold_trim`) |
+| 톤·조명 | `ACESFilmicToneMapping` + `toneMappingExposure 1.08`(기본 1.06) · 웜 키(`#ffe7c6` 2.85) · 쿨 필(`#a8c8ff` 0.55) · 쿨 림(`#8fb2ff` 1.75) · 헤미 0.42 — 원본 값 저장 후 이탈 시 복원 |
+| 안전 전환 | `applyShadowQuality(q)` → `PickReality.setHigh(q === 'high')`. High→Medium/Low·컨텍스트 손실·teardown 시 PMREM RT·CanvasTexture·데코·AO 해제 + 재질/바닥/조명/노출 원복. Medium→High·Low→High 재진입 시 환경맵 재생성 |
+| 진단 | `window.__PICK__.showroom.state().reality` (= `PickReality.state()`) — active·envIsRT·envBuilt·mats·ao·decor·texOwned·lastError |
+
+- 외부 HDR/CDN 없음: 모든 텍스처는 `document.createElement('canvas')` 절차 생성(100% 로컬·인라인), 새 파일은 `assets/pick-reality.js` 하나(미니앱 동기화·GitHub Pages 모두 로컬 제공).
+- 기존 기능 100% 보존: 4섹터 15카테고리 59종·쿠팡 파트너스 링크·필터·검색·딥링크·SEO·2D 폴백·히스토리 뒤로가기·PWA. Low 렌더는 적용 전과 픽셀 동일(before/after diff mean 0.000).
+- High 비용(SwiftShader 실측, 헤어드라이기): draw 12→15 · triangle 1,804→2,286(+482, 데코 링 2 + AO 1개) · 텍스처 6→18. Low 는 12/1,804 그대로.
+- QA: `work/pick_3d_reality_20270101/` — `out/matrix_all.json`(24/24 PASS), `shots/`(전/후 PC 1280×800·MO 390×844 High/Low), 기존 v3.5 회귀 `qa/test_regress.py` 33/33 PASS, `node tests/mini3d_v2_node_test.mjs` 25/25 PASS.
+- 롤백: `index.html` 의 `<script src="assets/pick-reality.js">` 한 줄과 `S.reality` 호출부(6곳)를 빼면 이전 상태로 돌아갑니다(파일은 남겨도 무해).

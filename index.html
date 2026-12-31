@@ -939,6 +939,8 @@ table.cmp td.nowrap{white-space:nowrap}
 <script>
 (function(){ try { var useV1 = /[?&]mini3d=v1(?:&|$)/.test(location.search); document.write('<scr' + 'ipt src="assets/mini3d-runtime' + (useV1 ? '' : '-v2') + '.js"><\/scr' + 'ipt>'); } catch(e){ document.write('<scr' + 'ipt src="assets/mini3d-runtime-v2.js"><\/scr' + 'ipt>'); } })();
 </script>
+<!-- [High 전용] PickReality — 절차적 PMREM 환경맵·PBR CanvasTexture·접지 AO·노출/조명 밸런스(High 에서만 생성·적용, Low/Medium 무영향) -->
+<script src="assets/pick-reality.js"></script>
 <script>
 (function(){
   'use strict';
@@ -3296,6 +3298,8 @@ table.cmp td.nowrap{white-space:nowrap}
       var size = q === 'high' ? 1024 : 512;
       /* 환경 반사맵: 실기기 낭은 Low 에서도 유지, 소프트웨어 GL(SwiftShader 등) Low 에서만 끈다 */
       try { if (S.scene) S.scene.environment = (q === 'low' && dev.softGL) ? null : S.envTex; } catch(e){}
+      /* [High 전용 리얼리티] High 진입 → 절차적 PMREM 환경맵·대리석 바닥·원목 인레이·접지 AO·조명 밸런스 적용, 이탈 → 원복·해제 */
+      try { if (S.reality) S.reality.setHigh(q === 'high'); } catch(e){}
       try {
         if (want) {
           if (!r.shadowMap.enabled) r.shadowMap.enabled = true;
@@ -3341,12 +3345,14 @@ table.cmp td.nowrap{white-space:nowrap}
           for (var i = 0; i < ms.length; i++) {
             var m = ms[i]; if (!m) continue;
             addU(mats, m);
-            if (m.map) addU(texs, m.map);
-            if (m.alphaMap) addU(texs, m.alphaMap);
-            if (m.emissiveMap) addU(texs, m.emissiveMap);
-            if (m.normalMap) addU(texs, m.normalMap);
-            if (m.roughnessMap) addU(texs, m.roughnessMap);
-            if (m.metalnessMap) addU(texs, m.metalnessMap);
+            /* [High 리얼리티] 리얼리티 레이어가 빌려준 텍스처(__pickReality)는 모델 dispose 에서 제외(컨트롤러가 일괄 해제) */
+            if (m.map && !m.map.__pickReality) addU(texs, m.map);
+            if (m.alphaMap && !m.alphaMap.__pickReality) addU(texs, m.alphaMap);
+            if (m.emissiveMap && !m.emissiveMap.__pickReality) addU(texs, m.emissiveMap);
+            if (m.normalMap && !m.normalMap.__pickReality) addU(texs, m.normalMap);
+            if (m.roughnessMap && !m.roughnessMap.__pickReality) addU(texs, m.roughnessMap);
+            if (m.metalnessMap && !m.metalnessMap.__pickReality) addU(texs, m.metalnessMap);
+            if (m.bumpMap && !m.bumpMap.__pickReality) addU(texs, m.bumpMap);
           }
         }
       });
@@ -3395,8 +3401,11 @@ table.cmp td.nowrap{white-space:nowrap}
         new THREE.Vector3(box.min.x + bw * 0.14, box.min.y + bh * 0.46, box.max.z + 0.04),
         new THREE.Vector3(box.min.x + bw * 0.72, box.min.y + bh * 0.18, box.max.z + 0.04)
       ];
+      S.modelFoot = { w: bw, d: bd, h: bh };
       S.modelInner.updateMatrixWorld(true);
       try { if (window.Mini3D && Mini3D.resources && Mini3D.resources.trackScene) Mini3D.resources.trackScene(S.scene, { id: SR_ID }); } catch(eTR){}
+      /* [High 전용 리얼리티] 새 모델 재질에 절차적 PBR 마이크로 디테일·환경 반사 부스트 + 접지 AO 부착(High 일 때만) */
+      try { if (S.reality) S.reality.applyModel(built.group, S.modelFoot); } catch(eRH){}
       S.dirty = true;
       return true;
     }
@@ -3414,7 +3423,7 @@ table.cmp td.nowrap{white-space:nowrap}
           if (o.geometry) addU(geos, o.geometry);
           if (o.material) {
             var ms = Array.isArray(o.material) ? o.material : [o.material];
-            for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (!m) continue; addU(mats, m); if (m.map) addU(texs, m.map); if (m.alphaMap) addU(texs, m.alphaMap); }
+            for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (!m) continue; addU(mats, m); if (m.map && !m.map.__pickReality) addU(texs, m.map); if (m.alphaMap && !m.alphaMap.__pickReality) addU(texs, m.alphaMap); }
           }
         });
         for (var a = 0; a < geos.length; a++) { try { geos[a].dispose(); } catch(e){} }
@@ -3491,6 +3500,19 @@ table.cmp td.nowrap{white-space:nowrap}
       S.ground = new THREE.Mesh(new THREE.CircleGeometry(2.5, 64),
         new THREE.MeshStandardMaterial({ color: 0x0c111a, roughness: 0.78, metalness: 0.35, transparent: true, alphaMap: S.floorTex, opacity: 0.92, depthWrite: false }));
       S.ground.rotation.x = -Math.PI / 2; S.ground.position.y = 0.0; S.ground.receiveShadow = true; scene.add(S.ground);
+
+      /* [High 전용 리얼리티] 컨트롤러 부착(이 시점에는 아무 것도 만들지 않음 — setHigh(true) 때 환경맵·PBR 텍스처 생성) */
+      S.reality = null;
+      if (window.PickReality && window.PickReality.attach) {
+        try {
+          S.reality = window.PickReality.attach({
+            THREE: THREE, renderer: renderer, scene: scene, ground: S.ground, ring: S.ring, blob: S.blob, modelRoot: S.modelOuter,
+            lights: { hemi: S.hemiLight, key: S.keyLight, rim: S.rimLight, fill: S.fillLight },
+            getBaseEnv: function(){ return S.envTex; },
+            exposure: 1.08
+          });
+        } catch(e){ S.reality = null; }
+      }
 
       applyShadowQuality(q);
       S.glStarted = true;
@@ -3606,6 +3628,8 @@ table.cmp td.nowrap{white-space:nowrap}
       if (S.canvasAbort) { try { S.canvasAbort.abort(); } catch(e){} S.canvasAbort = null; }
       if (S.ro) { try { S.ro.disconnect(); } catch(e){} S.ro = null; }
       S.pointers = {}; S.dragging = false; S.pinchStart = 0;
+      /* [High 전용 리얼리티] 엔진을 버리기 전에 환경맵·PBR 텍스처·데코·AO 를 모두 해제·원복 */
+      try { if (S.reality) { S.reality.dispose(); S.reality = null; } } catch(e){}
       if (S.attached) { try { Mini3D.dispose(SR_ID); } catch(e){} S.attached = false; S.handle = null; }
       else if (S.glStarted) { try { disposeGLResources(); } catch(e){} }
       S.glStarted = false;
@@ -3639,6 +3663,8 @@ table.cmp td.nowrap{white-space:nowrap}
     function onCtxLost(){
       S.ctxLost = true; S.pendingFallback = true;
       S.mode = '2d';
+      /* [High 전용 리얼리티] 컨텍스트 손실 → High 리소스(환경맵·PBR 텍스처·데코·AO) 즉시 해제 · 재질 원복 */
+      try { if (S.reality) S.reality.setHigh(false); } catch(e){}
       S.fbMsg = '컨텍스트 손실 — 2D 스펙 카드로 표시 중 · 복구 대기…';
       stopLoopOnly();
       $('srLoading').hidden = true;
@@ -3865,6 +3891,7 @@ table.cmp td.nowrap{white-space:nowrap}
         engineCreated: S.engineCreated, engineDisposed: S.engineDisposed,
         modelBuilds: S.modelBuilds, modelDisposals: S.modelDisposals,
         opens: S.opens, restores: S.restores, fallbacks: S.fallbacks,
+        reality: (window.PickReality && window.PickReality.state) ? window.PickReality.state() : null,
         mini: m ? {
           version: m.version, profile: m.profile, profileCanonical: m.profileCanonical, quality: m.quality, qualityMode: m.qualityMode, state: m.state, recovery: m.recovery,
           fps: m.fps, fpsMin: m.fpsMin, fpsP50: m.fpsP50, fpsP95: m.fpsP95, over33Pct: m.over33Pct, passesPerFrame: m.passesPerFrame, dpr: m.dpr, drawCalls: m.drawCalls, triangles: m.triangles,
@@ -3963,7 +3990,7 @@ table.cmp td.nowrap{white-space:nowrap}
   })();
 
   window.__PICK__ = {
-    version: '3.4.0-showroom',
+    version: '3.6.0-reality-high',
     nav: {
       usable: function(){ return histUsable; },
       state: function(){ return histCurrent(); },
