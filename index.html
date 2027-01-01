@@ -978,9 +978,9 @@ table.cmp td.nowrap{white-space:nowrap}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data/products.js"></script>
-<!-- Mini3D 런타임: 기본 v2.0.0(assets/mini3d-runtime-v2.js) · 롤백 플래그 ?mini3d=v1 → v1.0.0(assets/mini3d-runtime.js, 파일 보존) -->
+<!-- Mini3D 런타임: 기본 v3.0.0(assets/mini3d-runtime-v3.js · apiLevel 3 · ≤64KB) · 롤백 플래그 ?mini3d=2(또는 v2) → v2.0.0(assets/mini3d-runtime-v2.js) · ?mini3d=v1 → v1.0.0(assets/mini3d-runtime.js, 파일 보존) -->
 <script>
-(function(){ try { var useV1 = /[?&]mini3d=v1(?:&|$)/.test(location.search); document.write('<scr' + 'ipt src="assets/mini3d-runtime' + (useV1 ? '' : '-v2') + '.js"><\/scr' + 'ipt>'); } catch(e){ document.write('<scr' + 'ipt src="assets/mini3d-runtime-v2.js"><\/scr' + 'ipt>'); } })();
+(function(){ try { var m = /[?&]mini3d=(v1|v2|2)(?:&|$)/.exec(location.search); var f = m ? (m[1] === 'v1' ? 'assets/mini3d-runtime.js' : 'assets/mini3d-runtime-v2.js') : 'assets/mini3d-runtime-v3.js'; document.write('<scr' + 'ipt src="' + f + '"><\/scr' + 'ipt>'); } catch(e){ document.write('<scr' + 'ipt src="assets/mini3d-runtime-v3.js"><\/scr' + 'ipt>'); } })();
 </script>
 <!-- [High 전용] PickReality — 절차적 PMREM 환경맵·PBR CanvasTexture·접지 AO·노출/조명 밸런스(High 에서만 생성·적용, Low/Medium 무영향) -->
 <script src="assets/pick-reality.js"></script>

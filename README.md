@@ -74,7 +74,8 @@
 | `assets/favicon.svg` · `assets/icon-192.png` · `assets/icon-512.png` · `assets/apple-touch-icon.png` | 골드 P SVG favicon + 전용 앱 아이콘(쇼핑백·체크 심볼 · 192/512/180px PNG) |
 | `robots.txt` · `sitemap.xml` | `build.py`가 생성하는 검색 색인용 파일(Sitemap 20 URL) |
 | `assets/mini3d-runtime.js` | 공통 Mini3D v1.0.0 런타임(25KB · Phase 1/2와 동일 사본) |
-| `assets/mini3d-runtime-v2.js` | Mini3D Runtime v2.0.0(기본 사용 · 프로파일 4종·레코드별 품질·리소스 트래커) |
+| `assets/mini3d-runtime-v3.js` | **Mini3D Runtime v3.0.0(기본 사용 · apiLevel 3 · 63.6KB 단일 IIFE)** — v1/v2 API 100% 호환 + `render`·`materials`·`lighting`·`shadows`·`camera`·`anim`·`lod`·`instancing`·`merge`·`cull`·`resources`(scope/leakReport)·`monitor`·`recovery`·`reality` + `targets`/`budgetStatus` |
+| `assets/mini3d-runtime-v2.js` | Mini3D Runtime v2.0.0(롤백용 보존 · `?mini3d=2` — 프로파일 4종·레코드별 품질·리소스 트래커) |
 | `assets/pick-reality.js` | High 전용 3D 리얼리티 레이어 `PickReality` — 절차적 PMREM 환경맵(`fromScene`)·PBR `CanvasTexture`(대리석·원목·브러시드 금속·래커·무광·아크릴)·접지 AO·노출/조명 밸런스(외부 HDR/CDN 0, Low/Medium 무영향) |
 | `vendor/three.min.js` | Three.js r160(1.28MB · 3D 쇼룸을 처음 열 때만 지연 로드) |
 | `data/products.json` | **상품 데이터 원본** (가격·스펙·장단점·카테고리·`sectors`) |
@@ -208,6 +209,7 @@ python3 ../jugu-pick-shop-qa/test_seo.py
 | `?three=r170` | `vendor/three.r170.global.min.js` | Three r170 전역 IIFE 번들 |
 | `?three=r180` | `vendor/three.r180.global.min.js` | Three r180 |
 | `?three=r188` | `vendor/three.r188.global.min.js` | Three r188 (PCFSoftShadowMap → PCFShadowMap 자동 전환) |
+| `?mini3d=2` (또는 `?mini3d=v2`) | `assets/mini3d-runtime-v2.js` | Mini3D 2.0.0 (v3 롤백용, 파일 보존) |
 | `?mini3d=v1` | `assets/mini3d-runtime.js` | Mini3D 1.0.0 (롤백용, 파일 보존) |
 
 - **외부 CDN 0 · 오프라인 실행**: 세 번들 모두 로컬 파일이며 `window.THREE` 전역을 그대로 제공(기존 앱 코드 무수정).
@@ -219,7 +221,8 @@ python3 ../jugu-pick-shop-qa/test_seo.py
 ### 테스트
 
 ```bash
-node tests/mini3d_v2_node_test.mjs          # Mini3D v2 Node 단위 테스트 25건(v1 호환 + V1-01~20)
+node tests/mini3d_v2_node_test.mjs          # Mini3D v2 Node 단위 테스트 25건(v1 호환 + V1-01~20 · v2 파일 검증)
+node tests/mini3d_v3_node_test.mjs          # Mini3D v3 Node 단위 테스트 44건(v1/v2 호환 25건 이식 + v3 계약·호환·예산·누수 19건)
 # 브라우저 실 WebGL 하네스: 로컬 서버에서 tests/mini3d_v2_test.html 열고 window.__M3D2_TEST__ 확인 (26건)
 ```
 
@@ -262,3 +265,17 @@ CI: `.github/workflows/quality-gate.yml` — push(main) / pull_request 마다 �
   - 기존 59종 데이터·제휴 링크·TOP3 추천·필터·비교표·3D 쇼룸(`Mini3D v2`/`pick-reality.js`)·딥링크(`?sector=&cat=&id=`)·`localStorage` 키는 그대로입니다.
 - 앱 버전: `window.__PICK__.version = 3.7.0-search`
 - QA: `work/pick_search_20270101/qa/test_search.py` — **59/59 PASS**(PC 1280·MO 390·`file://` 오프라인·59종 전수 매칭·오버플로 0·콘솔 에러 0·3D 쇼룸 회귀), 결과 `out/search_qa.json`, 스크린샷 `shots/`.
+
+## Mini3D Runtime v3.0.0 — P0 코어 구축 + Pick 시범 적용 (2027-01-01)
+
+`downloads/JUGU_3D_ENGINE_MASTER_AUDIT_20270101.md` §4 설계에 따라 **Mini3D Runtime v3.0.0**(`apiLevel 3`, 단일 IIFE 파일, ≤64KB, 외부 의존 0)을 구축하고 1순위 시범 앱인 `pick`에 하위호환 적용했습니다.
+
+| 항목 | 내용 |
+|---|---|
+| 로드 | 기본 `assets/mini3d-runtime-v3.js` · **`?mini3d=2`(또는 `?mini3d=v2`) → v2.0.0 즉시 롤백** · `?mini3d=v1` → v1.0.0 |
+| 하위호환 | v1.0.0 + v2.0.0 공개 API·이벤트·메트릭 키·`budgets`/`profiles` 값 100% 보존(어댑터). `version:'3.0.0'`, `apiLevel:3` |
+| v3 신규 | `render`(DPR 캡 1.0/1.5/2.0·리사이즈·visibilitychange 정지/복구·on-demand) · `materials`(PBR 프리셋 12종·절차 마이크로 텍스처 캐시·applyPBR) · `lighting`(프리셋 6종·절차 PMREM 환경·시간대 보간·노출) · `shadows`(High 2048/Med 1024/Low off·접지 AO 데칼·reflect) · `camera`(자체 궤도 컨트롤러·감쇠·프리셋·투어·추적·복귀·frameBox·pick) · `anim`(트윈·타임라인·상태기계·AnimationMixer·LIVE/SIM 구분 `bindData`·clock 0.05s 클램프) · `lod`(히스테리시스 15%·force·auto 프록시) · `instancing`(InstancedMesh·상태색·instanceId↔entityId·fromMeshes) · `merge`(재질별 병합·keep/pick/animated/live 자동 제외·전후 리포트) · `cull`(fixBounds·setFrustumCulled·visibilitySet·audit) · `resources.scope`(ref-count)/`disposeScene`/`leakReport`/`stats` · `monitor`(report·budgetStatus·subscribe·mark·1분 timeline) · `recovery`(state·onStateChange·setGrace) · `reality`(High 전용 공통 인터페이스 — Low/Med 비용 0) |
+| 목표 예산 | `Mini3D.targets` = High `150 DC / 300,000 TRI / DPR 2.0` · Medium `100 / 150,000 / 1.5` · Low `60 / 50,000 / 1.0` → `getMetrics().budgetStatus`·`monitor.report()`가 판정 |
+| 파일 크기 | `assets/mini3d-runtime-v3.js` **63.64KB(65,170B) ≤ 64KB** · 정본 소스 `tools/mini3d/v3/mini3d-runtime-v3.src.js` + `build.mjs`(esbuild minify) |
+| 보존 | 기존 `mini3d-runtime.js`(v1)·`mini3d-runtime-v2.js`(v2)·`pick-reality.js` **바이트 동일 동결** · 쇼룸·검색·비교·데이터·UI 변경 0 (스크립트 로더 1줄만 v3 기본으로 교체, `PickReality`와 `Mini3D.reality` 이중 적용 없음) |
+| 테스트 | `node tests/mini3d_v3_node_test.mjs` → **44/44 PASS** · `node tests/mini3d_v2_node_test.mjs` → **25/25 PASS** · 정적 계약(≤64KB·금지 패턴 fetch/eval/외부 URL 0) 통과 |
