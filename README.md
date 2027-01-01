@@ -223,6 +223,8 @@ node tests/mini3d_v2_node_test.mjs          # Mini3D v2 Node 단위 테스트 25
 # 브라우저 실 WebGL 하네스: 로컬 서버에서 tests/mini3d_v2_test.html 열고 window.__M3D2_TEST__ 확인 (26건)
 ```
 
+CI: `.github/workflows/quality-gate.yml` — push(main) / pull_request 마다 위 Node 단위 테스트(25건)와 `python3 build.py` 재현 빌드(실행 후 저장소 diff 0)를 자동 검사합니다.
+
 파일럿 QA(Playwright Chromium, SwiftShader) 결과·스크린샷: `work/threejs_pilot_20261231/qa/`, 비교 보고서: `downloads/THREEJS_PHASE_C_PICK_파일럿결과_20261231.md`.
 
 ### 롤백
