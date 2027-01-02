@@ -158,7 +158,8 @@ ul{padding:0;list-style:none}
 
 /* ---------- header ---------- */
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 6px}
-.brand{min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.brand{min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:pointer}
+.brand:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
 .brand h1{
   font-family:Hahmlet, Pretendard, serif;font-weight:700;
   font-size:clamp(22px, 5.4vw, 30px);line-height:1.05;letter-spacing:-.02em;color:var(--white);
@@ -848,7 +849,7 @@ table.cmp td.nowrap{white-space:nowrap}
 <body>
 <div id="app">
   <header class="top">
-    <div class="brand">
+    <div class="brand" id="pickBrand" role="button" tabindex="0" aria-label="주구's Pick 메인으로 이동" title="메인으로">
       <h1>주구<span class="apos">'</span>s Pick</h1>
       <p class="sub">조건으로 고르는 실용 아이템 비교</p>
     </div>
@@ -2568,6 +2569,30 @@ table.cmp td.nowrap{white-space:nowrap}
     syncUrl();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
+
+  /* [로고→메인 통일 2027-01-03] 좌상단 로고(주구's Pick) → 앱 메인(기본 섹터·카테고리·기본 조건 · 검색/보관함 초기화 · 맨 위로) */
+  function goPickHome(){
+    var def = defaultSelection();
+    clearSearch(false);
+    state.shelf = null; state.scenario = '';
+    state.sector = def.sector; state.tab = def.tab;
+    state.filters = { budget: DEFAULTS.budget, household: DEFAULTS.household, focus: DEFAULTS.focus };
+    ssSet(SS_SECTOR, state.sector); ssSet(SS_TAB, state.tab);
+    saveFilters();
+    state.pendingMotion = 'switch';
+    PickAudio.play('tap');
+    render();
+    syncUrl();
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch(e){}
+  }
+  (function(){
+    var pb = document.getElementById('pickBrand');
+    if (!pb) return;
+    pb.addEventListener('click', goPickHome);
+    pb.addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); goPickHome(); }
+    });
+  })();
 
   function navTo(target){
     if (target === 'share') { sharePage(); return; }
