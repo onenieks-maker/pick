@@ -791,6 +791,58 @@ table.cmp td.nowrap{white-space:nowrap}
   .main-enter .cat-head,.main-enter .finder,.main-enter .cmp-card,.hero-pop,.rec-enter .rec-item,.cmp-reveal tbody tr,.pcard.flash{animation:none !important}
   .sr-bar i,.btn,.chip,.sector,.rec-item,.pcard,.sr-pin,.sr-color,.sr-ctl{transition:none !important}
 }
+
+/* ---------- [2027-01-02 차세대 1단계 v3.8] 내 보관함(찜 · 최근 본) · 비교 이어하기 · 상황별 AI 큐레이터 ---------- */
+.mybar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 6px;min-width:0}
+.mybtn{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--quiet);font-size:12.5px;font-weight:800;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s,transform .12s;touch-action:manipulation}
+.mybtn b{font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.mybtn:hover{border-color:var(--gold);color:var(--ink)}
+.mybtn:active{transform:scale(.97)}
+.mybtn[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.mybtn.resume{margin-left:auto;border-color:rgb(231 201 138 / .45);color:var(--gold);background:transparent;max-width:100%}
+.mybtn.resume[disabled]{opacity:.45}
+.mybtn.resume span{font-weight:700;color:var(--quiet);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.fav-btn{min-height:40px;padding:0 11px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--quiet);font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s,transform .12s;touch-action:manipulation}
+.fav-btn:hover{border-color:var(--gold);color:var(--gold)}
+.fav-btn:active{transform:scale(.97)}
+.fav-btn[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.pcard-top .fav-btn{margin-left:auto}
+.hero-tools .fav-btn{margin-left:auto}
+@media (max-width:759px){
+  .mybtn{min-height:44px;padding:0 11px;font-size:12px}
+  .mybtn.resume{margin-left:0}
+  .mybtn.resume span{max-width:132px}
+  .fav-btn{min-height:44px}
+}
+.sh-tabs{display:flex;gap:6px;margin:10px 0 8px;flex-wrap:wrap}
+.sh-tab{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--quiet);font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;touch-action:manipulation}
+.sh-tab b{color:var(--gold)}
+.sh-tab[aria-selected="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.sh-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.sh-info{font-size:12px;color:var(--faint);line-height:1.45}
+.shelf-cards{display:grid;gap:12px;margin-top:8px}
+@media (min-width:840px){ .shelf-cards{grid-template-columns:repeat(2, minmax(0,1fr));align-items:start} }
+.curator{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line-2)}
+.cur-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cur-head h3{font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--white)}
+.cur-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--gold-soft);color:var(--gold);font-size:11.5px;font-weight:800;white-space:nowrap}
+.cur-note{margin-top:3px;font-size:12px;color:var(--faint);line-height:1.45}
+.cur-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cur-chip{min-height:44px;padding:0 12px;border-radius:12px;background:var(--fill);color:var(--ink);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;border:1px solid transparent;transition:border-color .15s,background-color .15s,color .15s,transform .12s;touch-action:manipulation}
+.cur-chip:hover{border-color:var(--gold)}
+.cur-chip:active{transform:scale(.97)}
+.cur-chip[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.cur-card{margin-top:10px;padding:12px;border-radius:16px;border:1px solid rgb(231 201 138 / .42);background:var(--card-2)}
+.cur-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--quiet)}
+.cur-sc{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--gold-soft);color:var(--gold);font-weight:800;font-size:11.5px}
+.cur-name{margin-top:6px;font-size:16.5px;font-weight:800;line-height:1.3;color:var(--white);letter-spacing:-.01em}
+.cur-why{margin-top:4px;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.cur-data{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--quiet)}
+.cur-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cur-alt{margin-top:8px;font-size:12.5px;color:var(--quiet);line-height:1.5}
+.cur-alt b{color:var(--ink)}
+.cur-empty{margin-top:8px;font-size:13px;color:var(--quiet)}
+.sh-nowrap{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -824,6 +876,13 @@ table.cmp td.nowrap{white-space:nowrap}
 
   <div class="disclosure" id="disclosureBanner">
     <b>안내</b><span id="disclosureText"></span>
+  </div>
+
+  <!-- [2027-01-02 차세대 1단계 v3.8] 내 보관함(찜·최근 본) · 비교 이어하기 바 — localStorage pick:set:fav · pick:set:recent · pick:set:last -->
+  <div class="mybar" id="mybar" role="group" aria-label="내 보관함과 비교 이어하기">
+    <button type="button" class="mybtn" id="myFav" data-shelf="fav" aria-pressed="false" aria-label="찜한 상품 보관함 열기">★ 찜 <b id="myFavCount">0</b></button>
+    <button type="button" class="mybtn" id="myRecent" data-shelf="recent" aria-pressed="false" aria-label="최근 본 상품 보관함 열기">🕘 최근 본 <b id="myRecentCount">0</b></button>
+    <button type="button" class="mybtn resume" id="myResume" data-resume-last aria-label="지난번 보던 조건으로 이어하기" disabled hidden>↩ 이어하기 <span id="myResumeText"></span></button>
   </div>
 
   <main id="main"></main>
@@ -1042,6 +1101,10 @@ table.cmp td.nowrap{white-space:nowrap}
   var SS_SECTOR = 'pick:sess:sector';
   var SS_FILTERS = 'pick:sess:filters';
   var SS_UNLOCKED = 'pick:sess:unlocked';
+  /* [v3.8] 내 보관함·비교 이어하기 전용 localStorage 키 (부팅 시점의 마지막 화면 복원에도 쓰므로 여기서 먼저 선언) */
+  var K_FAV = 'pick:set:fav';
+  var K_RECENT = 'pick:set:recent';
+  var K_LAST = 'pick:set:last';
   function affKey(ch, id){ return 'pick:aff:' + ch + ':' + id; }
 
   function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
@@ -1064,6 +1127,8 @@ table.cmp td.nowrap{white-space:nowrap}
   function loadFilters(){
     var f = { budget: DEFAULTS.budget, household: DEFAULTS.household, focus: DEFAULTS.focus };
     var raw = ssGet(SS_FILTERS);
+    /* [v3.8] 이 세션에 조건이 없으면 · 지난 방문의 마지막 조건(LAST_AT_BOOT)을 이어서 불러온다 */
+    if (!raw && LAST_AT_BOOT && LAST_AT_BOOT.filters) raw = JSON.stringify(LAST_AT_BOOT.filters);
     if (raw) {
       try {
         var parsed = JSON.parse(raw);
@@ -1103,8 +1168,9 @@ table.cmp td.nowrap{white-space:nowrap}
   }
 
   /* 딥링크: ?sector=life&cat=robot · ?cat=robot(섹터 자동) · ?id=<상품id>(카테고리 자동 + 카드 포커스)
-     우선순위: id(유효 상품) → cat → sector → (쿼리가 없을 때만) sessionStorage → 기본값 life·hair.
+     우선순위: id(유효 상품) → cat → sector → (쿼리가 없을 때만) sessionStorage → (없으면) 지난 방문 localStorage(pick:set:last) → 기본값 life·hair.
      잘못된 값은 무시하고 안전하게 기본값으로 폴백한다. */
+  var LAST_AT_BOOT = null;
   function resolveInitialSelection(){
     var q = null;
     try { q = new URLSearchParams(location.search || ''); } catch(e){ q = null; }
@@ -1139,6 +1205,11 @@ table.cmp td.nowrap{white-space:nowrap}
         sel.sector = ssSector;
         sel.tab = sectorCats(ssSector)[0];
       }
+      /* [v3.8] 세션에도 없으면 지난 방문에서 보던 카테고리·조건을 이어 불러온다 */
+      if (!sel.tab) {
+        var lv = loadLast();
+        if (lv && lv.tab) { sel.tab = lv.tab; sel.sector = lv.sector; LAST_AT_BOOT = lv; }
+      }
     }
     if (!sel.tab) {
       var def = defaultSelection();
@@ -1166,6 +1237,9 @@ table.cmp td.nowrap{white-space:nowrap}
     tab: INITIAL.tab,
     filters: loadFilters(),
     query: '',
+    shelf: null,          /* [v3.8] null | 'fav'(찜) | 'recent'(최근 본) — 내 보관함 보기 */
+    scenario: '',         /* [v3.8] 상황별 AI 큐레이터 선택 상황 id */
+    lastPid: '',          /* [v3.8] 마지막으로 본 상품 id(비교 이어하기) */
     adminOpen: false,
     adminUnlocked: false,
     pendingMotion: null
@@ -1210,6 +1284,7 @@ table.cmp td.nowrap{white-space:nowrap}
       sector: state.sector,
       tab: state.tab,
       filters: { budget: state.filters.budget, household: state.filters.household, focus: state.filters.focus },
+      shelf: state.shelf || null,
       modal: modal || null,
       srPid: srPid || null,
       glossary: (typeof glossaryOpen === 'boolean') ? glossaryOpen : histGlossaryOpen()
@@ -1222,7 +1297,7 @@ table.cmp td.nowrap{white-space:nowrap}
   }
   function histSameView(a, b){
     if (!a || !b) return false;
-    return a.sector === b.sector && a.tab === b.tab && histSameFilters(a.filters, b.filters);
+    return a.sector === b.sector && a.tab === b.tab && histSameFilters(a.filters, b.filters) && (a.shelf || null) === (b.shelf || null);
   }
   function histCurrent(){ try { return history.state; } catch(e){ return null; } }
   function histIsOurs(st){ return !!(st && st.pickHist === HIST_TAG); }
@@ -1336,7 +1411,7 @@ table.cmp td.nowrap{white-space:nowrap}
 
   /* 우리가 만든 항목이 아닌 곳으로 popstate 된 경우: URL 쿼리에서 상태를 읽어 안전하게 맞춘다 */
   function histApplyForeignLocation(){
-    var snap = { pickHist: HIST_TAG, sector: state.sector, tab: state.tab, filters: state.filters, modal: null, srPid: null, glossary: false };
+    var snap = { pickHist: HIST_TAG, sector: state.sector, tab: state.tab, filters: state.filters, shelf: null, modal: null, srPid: null, glossary: false };
     try {
       var q = new URLSearchParams(location.search || '');
       var s = q.get('sector'), c = q.get('cat'), id = q.get('id');
@@ -1370,6 +1445,7 @@ table.cmp td.nowrap{white-space:nowrap}
   /* 탭·섹터·필터 전환 후 주소창·히스토리를 현재 선택으로 갱신(직전 화면으로 뒤로가기 가능) */
   function syncUrl(opts){
     if (!state.sector || !state.tab) return;
+    saveLast();
     if (!histUsable) {
       try {
         var qs = '?sector=' + encodeURIComponent(state.sector) + '&cat=' + encodeURIComponent(state.tab);
@@ -1381,6 +1457,283 @@ table.cmp td.nowrap{white-space:nowrap}
   }
 
   function saveFilters(){ ssSet(SS_FILTERS, JSON.stringify(state.filters)); }
+
+  /* ============================================================
+     1.6 내 보관함(찜 · 최근 본) · 비교 이어하기 · 상황별 AI 큐레이터 (2027-01-02 v3.8)
+     ------------------------------------------------------------
+     · localStorage 키(전부 이 브라우저 전용): pick:set:fav(찜 id 배열) · pick:set:recent(최근 본 [{id,t}]) · pick:set:last(마지막 화면)
+       · 기존 상품·설정·세션 키는 그대로 둔다.
+     · 상황별 큐레이터는 상품 데이터(가격·스펙·장단점·유지비·가구·포인트)만으로 계산하는 규칙 기반(외부 API·키 0 · 오프라인).
+     ============================================================ */
+  var MAX_RECENT = 12;
+
+  function readJson(key, fallback){
+    var raw = lsGet(key);
+    if (!raw) return fallback;
+    try { var v = JSON.parse(raw); return v == null ? fallback : v; } catch(e){ return fallback; }
+  }
+
+  /* ---------- 찜 ---------- */
+  function loadFavs(){
+    var arr = readJson(K_FAV, []);
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var id = arr[i];
+      if (typeof id === 'string' && PRODUCT_BY_ID[id] && out.indexOf(id) < 0) out.push(id);
+    }
+    return out;
+  }
+  var favs = loadFavs();
+  function saveFavs(){ lsSet(K_FAV, JSON.stringify(favs)); }
+  function isFav(pid){ return favs.indexOf(pid) >= 0; }
+  function toggleFav(pid){
+    if (!PRODUCT_BY_ID[pid]) return false;
+    var on = !isFav(pid);
+    if (on) favs.push(pid); else favs = favs.filter(function(id){ return id !== pid; });
+    saveFavs();
+    syncFavButtons(pid);
+    renderMyBar();
+    if (state.shelf) renderMain();
+    return on;
+  }
+  function syncFavButtons(pid){
+    var btns = document.querySelectorAll('[data-fav-toggle]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var id = b.getAttribute('data-fav-toggle');
+      if (pid && id !== pid) continue;
+      var on = isFav(id);
+      var p = PRODUCT_BY_ID[id];
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', (p ? p.brand + ' ' + p.name : id) + (on ? ' 찜 해제' : ' 찜하기'));
+      b.textContent = on ? '★ 찜' : '☆ 찜';
+    }
+  }
+  function favBtnHtml(pid, extraCls){
+    var p = PRODUCT_BY_ID[pid]; if (!p) return '';
+    var on = isFav(pid);
+    return '<button class="fav-btn' + (extraCls ? ' ' + extraCls : '') + '" type="button" data-fav-toggle="' + esc(pid) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(p.brand + ' ' + p.name + (on ? ' 찜 해제' : ' 찜하기')) + '">' + (on ? '★ 찜' : '☆ 찜') + '</button>';
+  }
+
+  /* ---------- 최근 본 상품 ---------- */
+  function loadRecents(){
+    var arr = readJson(K_RECENT, []);
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    for (var i = 0; i < arr.length && out.length < MAX_RECENT; i++) {
+      var it = arr[i];
+      if (!it) continue;
+      var id = (typeof it === 'string') ? it : it.id;
+      if (typeof id !== 'string' || !PRODUCT_BY_ID[id]) continue;
+      var dup = false;
+      for (var j = 0; j < out.length; j++) if (out[j].id === id) { dup = true; break; }
+      if (dup) continue;
+      out.push({ id: id, t: Number(it.t) || 0 });
+    }
+    return out;
+  }
+  var recents = loadRecents();
+  function saveRecents(){ lsSet(K_RECENT, JSON.stringify(recents)); }
+  function recordRecent(pid){
+    if (!pid || !PRODUCT_BY_ID[pid]) return;
+    var next = [];
+    for (var i = 0; i < recents.length; i++) if (recents[i].id !== pid) next.push(recents[i]);
+    next.unshift({ id: pid, t: Date.now() });
+    recents = next.slice(0, MAX_RECENT);
+    saveRecents();
+    renderMyBar();
+  }
+  function clearRecents(){ recents = []; saveRecents(); renderMyBar(); }
+  function clearFavs(){ favs = []; saveFavs(); syncFavButtons(); renderMyBar(); }
+
+  /* ---------- 비교 이어하기(마지막으로 보던 카테고리·조건) ---------- */
+  function loadLast(){
+    var v = readJson(K_LAST, null);
+    if (!v || typeof v !== 'object') return null;
+    var tab = (typeof v.tab === 'string' && CAT_BY_ID[v.tab] && sectorOfCat(v.tab)) ? v.tab : '';
+    if (!tab) return null;
+    var sid = sectorOfCat(tab);
+    var f = v.filters || {};
+    return {
+      sector: sid,
+      tab: tab,
+      filters: {
+        budget: FILTERS.budget.indexOf(f.budget) >= 0 ? f.budget : DEFAULTS.budget,
+        household: FILTERS.household.indexOf(f.household) >= 0 ? f.household : DEFAULTS.household,
+        focus: FILTERS.focus.indexOf(f.focus) >= 0 ? f.focus : DEFAULTS.focus
+      },
+      pid: (v.pid && PRODUCT_BY_ID[v.pid]) ? v.pid : '',
+      t: Number(v.t) || 0
+    };
+  }
+  var lastView = loadLast();
+  /* [v3.8] '비교 이어하기' 버튼의 목표 = 이번 방문을 시작할 때 불러온 지난 방문의 화면(방문 중 탐색해도 유지) */
+  var resumeTarget = lastView ? JSON.parse(JSON.stringify(lastView)) : null;
+  function saveLast(){
+    if (!state.sector || !state.tab) return;
+    lastView = {
+      sector: state.sector, tab: state.tab,
+      filters: { budget: state.filters.budget, household: state.filters.household, focus: state.filters.focus },
+      pid: state.lastPid && PRODUCT_BY_ID[state.lastPid] ? state.lastPid : ((sameAsLast() && resumeTarget && resumeTarget.pid) ? resumeTarget.pid : ''),
+      t: Date.now()
+    };
+    lsSet(K_LAST, JSON.stringify(lastView));
+  }
+  function lastLabel(){
+    if (!resumeTarget) return '';
+    var cat = CAT_BY_ID[resumeTarget.tab];
+    return (cat ? cat.name : resumeTarget.tab) + ' · ' + resumeTarget.filters.budget + ' · ' + resumeTarget.filters.focus;
+  }
+  function sameAsLast(){
+    return !!(resumeTarget && state.sector === resumeTarget.sector && state.tab === resumeTarget.tab && histSameFilters(state.filters, resumeTarget.filters));
+  }
+  function resumeLast(){
+    if (!resumeTarget) return false;
+    clearSearch(false);
+    state.shelf = null; state.scenario = '';
+    state.sector = resumeTarget.sector; state.tab = resumeTarget.tab;
+    state.filters = { budget: resumeTarget.filters.budget, household: resumeTarget.filters.household, focus: resumeTarget.filters.focus };
+    state.pendingMotion = 'switch';
+    ssSet(SS_SECTOR, state.sector); ssSet(SS_TAB, state.tab); saveFilters();
+    PickAudio.play('recommend');
+    renderSectorBar(); renderTabs(); updateChrome(); renderCategory(state.tab); renderHeadMeta(); syncUrl(); renderMyBar();
+    if (resumeTarget.pid) setTimeout(function(){ focusCard(resumeTarget.pid, true); }, 60);
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch(e){}
+    return true;
+  }
+  function renderMyBar(){
+    var fc = document.getElementById('myFavCount'), rc = document.getElementById('myRecentCount');
+    if (fc) fc.textContent = String(favs.length);
+    if (rc) rc.textContent = String(recents.length);
+    var fb = document.getElementById('myFav'), rb = document.getElementById('myRecent');
+    if (fb) fb.setAttribute('aria-pressed', state.shelf === 'fav' ? 'true' : 'false');
+    if (rb) rb.setAttribute('aria-pressed', state.shelf === 'recent' ? 'true' : 'false');
+    var rs = document.getElementById('myResume'), rt = document.getElementById('myResumeText');
+    if (rs) {
+      var show = !!(resumeTarget && !sameAsLast() && !state.shelf && !searchActive());
+      rs.hidden = !show; rs.disabled = !show;
+      if (show && rt) rt.textContent = lastLabel();
+    }
+  }
+  function setShelf(tab, force){
+    tab = (tab === 'recent') ? 'recent' : 'fav';
+    var next = (force === true || state.shelf !== tab) ? tab : null;
+    state.shelf = next;
+    state.scenario = '';
+    clearSearch(false);
+    PickAudio.play('tap');
+    renderMyBar();
+    renderMain();
+    syncUrl();
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch(e){}
+  }
+
+  /* ---------- 상황별 AI 큐레이터 (규칙 기반 · 오프라인) ---------- */
+  var SCENARIOS = [
+    { id: 'value',    icon: '💰', label: '가성비 최우선' },
+    { id: 'quiet',    icon: '🤫', label: '조용한 침실·서재' },
+    { id: 'kids',     icon: '🧒', label: '아이·반려동물 있는 집' },
+    { id: 'small',    icon: '🏠', label: '원룸·좁은 공간' },
+    { id: 'longterm', icon: '🛠', label: '오래 쓰는 유지비' },
+    { id: 'gift',     icon: '🎁', label: '선물·첫 구매' }
+  ];
+  function scenarioById(id){ for (var i = 0; i < SCENARIOS.length; i++) if (SCENARIOS[i].id === id) return SCENARIOS[i]; return null; }
+  function parseWon(s){
+    var m = String(s || '').replace(/,/g, '').match(/(\d[\d.]*)\s*(만)?\s*원/);
+    if (!m) return null;
+    var n = parseFloat(m[1]);
+    if (!isFinite(n)) return null;
+    return m[2] ? n * 10000 : n;
+  }
+  function productHay(p){
+    var sp = (p.specs || []).map(function(s){ return s.label + ' ' + s.value; }).join(' ');
+    return [p.name, p.brand, p.model, p.tagline, p.position, p.tier, (p.compare || []).join(' '), sp, (p.pros || []).join(' '), (p.cons || []).join(' '), p.upkeep, p.upkeepShort].join(' ').toLowerCase();
+  }
+  function hitWords(text, words){
+    var out = [];
+    for (var i = 0; i < words.length; i++) if (text.indexOf(words[i]) >= 0 && out.indexOf(words[i]) < 0) out.push(words[i]);
+    return out;
+  }
+  function curate(catId, sid){
+    var sc = scenarioById(sid);
+    if (!sc || !CAT_BY_ID[catId]) return null;
+    var list = PRODUCTS.filter(function(p){ return p.category === catId; });
+    if (!list.length) return null;
+    var prices = [];
+    for (var i0 = 0; i0 < list.length; i0++) { var pw = parseWon(list[i0].priceText); if (pw != null) prices.push(pw); }
+    var minP = prices.length ? Math.min.apply(null, prices) : 0;
+    var maxP = prices.length ? Math.max.apply(null, prices) : 0;
+    var scored = list.map(function(p){
+      var t = productHay(p), score = 0, notes = [];
+      if (sid === 'value') {
+        var pr = parseWon(p.priceText);
+        if (pr != null && maxP > minP) score += (1 - (pr - minP) / (maxP - minP)) * 3.0;
+        if (p.tier === '가성비') score += 1.6;
+        if (p.focus && p.focus['가성비']) score += p.focus['가성비'] * 0.8;
+        if (p.priceText) notes.push(p.priceText);
+        if (p.tier) notes.push(p.tier + ' 등급');
+      } else if (sid === 'quiet') {
+        var dbm = t.match(/(\d{2,3}(?:\.\d+)?)\s*db/);
+        if (dbm) { var db = parseFloat(dbm[1]); score += Math.max(0, 1 - (db - 24) / 36) * 3.2; notes.push('소음 ' + db + 'dB'); }
+        var quietHits = hitWords(t, ['저소음', '조용', '정숙', '소음']);
+        score += quietHits.length * 0.55;
+        if (p.focus && p.focus['저소음·유지비']) score += p.focus['저소음·유지비'] * 0.7;
+        if (quietHits.length && !notes.length) notes.push('소음 관련 언급: ' + quietHits.slice(0, 2).join(', '));
+      } else if (sid === 'kids') {
+        var kidHits = hitWords(t, ['안전', '필터', 'hepa', '살균', '잠금', '어린이', '아이', '반려', '미끄럼', '무독', '인증', '저소음', 'uv']);
+        score += kidHits.length * 1.05;
+        if (p.household && p.household['3~4인 가족']) score += p.household['3~4인 가족'] * 0.5;
+        if (p.focus && p.focus['저소음·유지비']) score += p.focus['저소음·유지비'] * 0.4;
+        if (kidHits.length) notes.push('관련 기능: ' + kidHits.slice(0, 3).join(', '));
+      } else if (sid === 'small') {
+        var smallHits = hitWords(t, ['소형', '컴팩트', '미니', '슬림', '무선', '휴대', '접이', '가벼', '경량', '좁은', '원룸']);
+        score += smallHits.length * 1.15;
+        var kgm = t.match(/(\d+(?:\.\d+)?)\s*kg/);
+        if (kgm) { var kg = parseFloat(kgm[1]); score += Math.max(0, 1 - (kg - 0.5) / 6) * 1.8; notes.push('무게 ' + kg + 'kg'); }
+        var liter = t.match(/(\d+(?:\.\d+)?)\s*l\b/);
+        if (liter) { var lt = parseFloat(liter[1]); score += Math.max(0, 1 - (lt - 0.5) / 8) * 0.8; }
+        if (smallHits.length) notes.push('특징: ' + smallHits.slice(0, 3).join(', '));
+      } else if (sid === 'longterm') {
+        var upStr = String(p.upkeep || '').replace(/,/g, '');
+        var um = upStr.match(/월\s*약?\s*(\d[\d.]*)\s*원/);
+        if (um) { var up = parseFloat(um[1]); score += Math.max(0, 1 - up / 20000) * 2.6; notes.push('유지비 ' + (p.upkeepShort || '')); }
+        else if (/없음|무|0원/.test(String(p.upkeepShort || p.upkeep || ''))) { score += 2.3; notes.push('유지비 ' + (p.upkeepShort || '없음')); }
+        var ltHits = hitWords(t, ['내구', '보증', 'a/s', 'as ', '교체', '정품', '무상', '장기', '필터']);
+        score += ltHits.length * 0.35;
+        if (p.focus && p.focus['저소음·유지비']) score += p.focus['저소음·유지비'] * 0.55;
+      } else if (sid === 'gift') {
+        var gf = { budget: state.filters.budget, household: state.filters.household, focus: '성능' };
+        score += scoreProduct(p, gf).total / 22;
+        if (p.tier === '중간') score += 0.35;
+        if (p.tier === '프리미엄') score += 0.45;
+        if (p.household && p.household[state.filters.household]) score += p.household[state.filters.household] * 0.25;
+        notes.push(p.tier + ' 등급 · ' + p.position);
+      }
+      return { p: p, score: score, notes: notes };
+    });
+    scored.sort(function(a, b){ return b.score - a.score; });
+    var best = scored[0], alt = scored.length > 1 ? scored[1] : null;
+    return { p: best.p, score: Math.round(best.score * 10) / 10, notes: best.notes, reason: curateReason(sid, best), alt: alt ? alt.p : null, scenario: sc };
+  }
+  function curateReason(sid, best){
+    var p = best.p, n = (best.notes || []).slice();
+    if (!n.length) {
+      if (p.focus && p.focus['저소음·유지비'] != null) n.push('저소음·유지비 포인트 ' + p.focus['저소음·유지비'] + '/5');
+      if (p.compare && p.compare[0]) n.push(p.compare[0]);
+      if (!n.length && p.position) n.push(p.position);
+    }
+    var fact = n.length ? n.join(' · ') : '상품 데이터 기준';
+    var lead = {
+      value: '같은 카테고리에서 가격이 낮고 가성비 포인트가 높은 쪽을 먼저 골랐습니다.',
+      quiet: '소음 수치·저소음 관련 언급이 가장 유리한 제품을 골랐습니다.',
+      kids: '안전·필터·살균·저소음처럼 아이·반려동물이 있는 집에서 보는 항목이 많이 잡힌 제품입니다.',
+      small: '소형·무선·경량처럼 좁은 공간에 유리한 표현과 무게 수치를 반영했습니다.',
+      longterm: '교체 필터·월 유지비가 적게 드는 쪽을 우선했습니다(유지비는 데이터 기준 추정).',
+      gift: '성능·가구 적합도(조건 추천 점수)와 등급이 무난한 제품을 골랐습니다.'
+    }[sid] || '';
+    return lead + ' 근거: ' + fact + '.';
+  }
 
   /* ============================================================
      2.5 인앱 상품 검색 (v3.7) — 59종 이름·브랜드·태그라인·카테고리
@@ -1465,8 +1818,10 @@ table.cmp td.nowrap{white-space:nowrap}
 
   function setSearchQuery(v){
     state.query = String(v == null ? '' : v);
+    if (state.query.trim()) { state.shelf = null; state.scenario = ''; }
     if (searchInputEl && searchInputEl.value !== state.query) searchInputEl.value = state.query;
     updateSearchChrome();
+    renderMyBar();
   }
 
   /* 검색어만 비운다(렌더·history 는 호출한 쪽에서 처리). 비웠으면 true. */
@@ -1478,6 +1833,7 @@ table.cmp td.nowrap{white-space:nowrap}
       if (refocus) { try { searchInputEl.focus(); } catch(e){} }
     }
     updateSearchChrome();
+    if (had) renderMyBar();
     return had;
   }
 
@@ -1735,6 +2091,7 @@ table.cmp td.nowrap{white-space:nowrap}
       (p.pros && p.pros[0] ? '<p class="hero-pro"><span class="tag-ch">장점</span><span>' + esc(p.pros[0]) + '</span></p>' : '') +
       '<div class="hero-tools">' +
         '<button class="btn ghost" type="button" data-open-3d="' + esc(p.id) + '"><span class="cube" aria-hidden="true">◈</span> 3D로 보기</button>' +
+        favBtnHtml(p.id) +
         '<button class="hero-more" type="button" data-jump="' + esc(p.id) + '">스펙·장단점 자세히 보기 <span aria-hidden="true">↓</span></button>' +
       '</div>' +
     '</article>';
@@ -1771,7 +2128,41 @@ table.cmp td.nowrap{white-space:nowrap}
           '</div>' +
         '</div>' +
       '</div>' +
+      buildCurator(cat) +
     '</section>';
+  }
+
+  /* [v3.8] 상황별 AI 큐레이터 — 규칙 기반(오프라인) 추천 카드 */
+  function buildCurator(cat){
+    var sid = state.scenario;
+    var sc = scenarioById(sid);
+    var res = sc ? curate(cat.id, sid) : null;
+    var html = '<div class="curator" id="curator" aria-label="상황별 AI 큐레이터">' +
+      '<div class="cur-head"><h3>✨ 상황별 AI 큐레이터</h3><span class="cur-badge">규칙 기반 · 오프라인</span></div>' +
+      '<p class="cur-note">지금 상황을 고르면 이 카테고리 상품의 가격·스펙·유지비 데이터만으로 규칙 계산해 1순위를 골라 드립니다. 외부 AI 서비스나 인터넷 연결은 쓰지 않습니다.</p>' +
+      '<div class="cur-chips" role="group" aria-label="상황 선택">' +
+        SCENARIOS.map(function(s){
+          return '<button type="button" class="cur-chip" data-cur-scenario="' + s.id + '" aria-pressed="' + (sid === s.id ? 'true' : 'false') + '">' + s.icon + ' ' + esc(s.label) + '</button>';
+        }).join('') +
+      '</div>';
+    if (res) {
+      var p = res.p;
+      html += '<div class="cur-card" role="status" aria-live="polite">' +
+        '<div class="cur-top"><span class="cur-sc">' + res.scenario.icon + ' ' + esc(res.scenario.label) + '</span><span>' + esc(p.brand) + ' · ' + esc(p.tier) + ' · ' + esc(p.position) + '</span></div>' +
+        '<div class="cur-name">' + esc(p.brand) + ' ' + esc(p.name) + '</div>' +
+        '<p class="cur-why">' + esc(res.reason) + '</p>' +
+        '<div class="cur-data"><span>가격대 <b>' + esc(p.priceText) + '</b></span><span>유지비 <b>' + esc(p.upkeepShort) + '</b></span>' + (p.compare || []).slice(0, 2).map(function(v){ return '<span>' + esc(v) + '</span>'; }).join('') + '</div>' +
+        '<div class="cur-act">' +
+          '<button type="button" class="btn small cta" data-jump="' + esc(p.id) + '">카드로 보기 ↓</button>' +
+          '<button type="button" class="btn small ghost" data-open-3d="' + esc(p.id) + '"><span class="cube" aria-hidden="true">◈</span> 3D로 보기</button>' +
+          favBtnHtml(p.id) +
+        '</div>' +
+        (res.alt ? '<p class="cur-alt">다른 후보: <b>' + esc(res.alt.brand + ' ' + res.alt.name) + '</b> (' + esc(res.alt.priceText) + ')</p>' : '') +
+      '</div>';
+    } else {
+      html += '<p class="cur-empty">상황 칩을 누르면 이 카테고리에서 바로 추천해 드립니다.</p>';
+    }
+    return html + '</div>';
   }
 
   function buildCompareTable(cat, products, rankMap){
@@ -1863,6 +2254,7 @@ table.cmp td.nowrap{white-space:nowrap}
         '<span class="tag tier">' + esc(p.tier) + '</span>' +
         '<span class="tag position">' + esc(p.position) + '</span>' +
         (offer.hasPartner ? '<span class="tag partner">파트너스</span>' : '') +
+        favBtnHtml(p.id) +
       '</div>' +
       '<div>' +
         '<h3 class="pname">' + esc(p.name) + '</h3>' +
@@ -1932,10 +2324,36 @@ table.cmp td.nowrap{white-space:nowrap}
       renderTabs();
     }
     if (searchActive()) { renderSearch(searchProducts(state.query)); return; }
+    if (state.shelf) { renderShelf(); return; }
     renderCategory(state.tab);
   }
 
-  /* popstate 로 돌아온 화면 상태(섹터·카테고리·필터)를 다시 그린다(히스토리·주소는 건드리지 않음) */
+  /* [v3.8] 내 보관함 — 찜한 상품 · 최근 본 상품 목록 (localStorage pick:set:fav · pick:set:recent) */
+  function renderShelf(){
+    var tab = state.shelf === 'recent' ? 'recent' : 'fav';
+    var ids = tab === 'fav' ? favs.slice().reverse() : recents.map(function(x){ return x.id; });
+    var html = '<div class="cat-head"><div class="cat-title"><h2>내 보관함</h2><span class="count">' + (tab === 'fav' ? '찜한 상품' : '최근 본 상품') + ' ' + ids.length + '종</span></div>' +
+      '<p class="cat-tagline">찜과 최근 본 상품은 이 브라우저에만 저장됩니다(기기·브라우저를 바꾸면 초기화).</p></div>' +
+      '<div class="sh-tabs" role="tablist" aria-label="보관함 구분">' +
+        '<button type="button" class="sh-tab" role="tab" data-shelf-tab="fav" aria-selected="' + (tab === 'fav' ? 'true' : 'false') + '">★ 찜한 상품 <b>' + favs.length + '</b></button>' +
+        '<button type="button" class="sh-tab" role="tab" data-shelf-tab="recent" aria-selected="' + (tab === 'recent' ? 'true' : 'false') + '">🕘 최근 본 <b>' + recents.length + '</b></button>' +
+      '</div>' +
+      '<div class="sh-actions">' +
+        '<button type="button" class="btn small quiet" data-shelf-close>← 상품 둘러보기</button>' +
+        (ids.length ? '<button type="button" class="btn small quiet" data-shelf-clear="' + tab + '">' + (tab === 'fav' ? '찜 전체 해제' : '최근 기록 비우기') + '</button>' : '') +
+      '</div>';
+    if (!ids.length) {
+      html += '<div class="card empty-state" role="status"><b>' + (tab === 'fav' ? '아직 찜한 상품이 없습니다' : '아직 최근 본 상품이 없습니다') + '</b>' +
+        (tab === 'fav' ? '상품 카드나 1위 추천의 ☆ 찜 버튼을 누르면 여기에 모아 둡니다.' : '3D 쇼룸을 열거나 상품으로 이동하면 최근 본 순서로 기록됩니다.') +
+        '<div class="s-empty-actions"><button type="button" class="btn cta small" data-shelf-close>상품 둘러보기</button></div></div>';
+    } else {
+      html += '<div class="shelf-cards">' + ids.map(function(id){ return buildCard(PRODUCT_BY_ID[id], 0); }).join('') + '</div>';
+    }
+    mainEl.innerHTML = html;
+    syncFavButtons();
+  }
+
+  /* popstate 로 돌아온 화면 상태(섹터·카테고리·필터·보관함)를 다시 그린다(히스토리·주소는 건드리지 않음) */
   function applyViewFromSnapshot(snap){
     if (!snap || !snap.sector || !snap.tab) return false;
     var sectorOk = !!(SECTOR_BY_ID[snap.sector] && sectorCats(snap.sector).length);
@@ -1951,17 +2369,22 @@ table.cmp td.nowrap{white-space:nowrap}
     var sChanged = state.sector !== sid;
     var tChanged = state.tab !== tid;
     var fChanged = !histSameFilters(state.filters, f);
+    var shTarget = (snap.shelf === 'fav' || snap.shelf === 'recent') ? snap.shelf : null;
+    var shChanged = (state.shelf || null) !== shTarget;
     var qChanged = clearSearch(false);
-    if (!sChanged && !tChanged && !fChanged && !qChanged) return false;
+    if (!sChanged && !tChanged && !fChanged && !shChanged && !qChanged) return false;
     state.sector = sid; state.tab = tid;
+    state.shelf = shTarget;
+    if (sChanged || tChanged) state.scenario = '';
     ssSet(SS_SECTOR, sid); ssSet(SS_TAB, tid);
     if (fChanged) { state.filters = f; saveFilters(); }
-    state.pendingMotion = (sChanged || tChanged) ? 'switch' : 'filter';
+    state.pendingMotion = (sChanged || tChanged) ? 'switch' : (shChanged ? null : 'filter');
     renderSectorBar();
     renderTabs();
     updateChrome();
     renderMain();
     renderHeadMeta();
+    renderMyBar();
     if (sChanged || tChanged) {
       try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch(e){ try { window.scrollTo(0, 0); } catch(e2){} }
     }
@@ -1977,6 +2400,7 @@ table.cmp td.nowrap{white-space:nowrap}
     renderMain();
     renderHeadMeta();
     syncDisclosureSwitch();
+    renderMyBar();
   }
 
   /* ============================================================
@@ -2126,6 +2550,7 @@ table.cmp td.nowrap{white-space:nowrap}
   function setSector(id){
     if (!SECTOR_BY_ID[id]) id = 'life';
     clearSearch(false);
+    state.shelf = null; state.scenario = '';
     state.sector = id;
     ssSet(SS_SECTOR, id);
     var list = sectorCats(id);
@@ -2165,6 +2590,54 @@ table.cmp td.nowrap{white-space:nowrap}
     var t = ev.target.closest ? ev.target.closest('button, a') : null;
     if (!t) return;
 
+    /* [v3.8] 찜 토글 (히어로 · 상품 카드 · 큐레이터 · 보관함 공용) */
+    if (t.hasAttribute('data-fav-toggle')) {
+      var favOn = toggleFav(t.getAttribute('data-fav-toggle'));
+      PickAudio.play('select');
+      showToast(favOn ? '찜한 상품에 추가했습니다' : '찜을 해제했습니다');
+      return;
+    }
+    /* [v3.8] 내 보관함(찜 · 최근 본) 열기/닫기 · 탭 · 비우기 */
+    if (t.hasAttribute('data-shelf')) {
+      setShelf(t.getAttribute('data-shelf'));
+      return;
+    }
+    if (t.hasAttribute('data-shelf-tab')) {
+      state.shelf = t.getAttribute('data-shelf-tab') === 'recent' ? 'recent' : 'fav';
+      PickAudio.play('tap');
+      renderMyBar();
+      renderMain();
+      return;
+    }
+    if (t.hasAttribute('data-shelf-close')) {
+      if (state.shelf) setShelf(state.shelf);
+      return;
+    }
+    if (t.hasAttribute('data-shelf-clear')) {
+      var which = t.getAttribute('data-shelf-clear');
+      if (which === 'fav') { clearFavs(); showToast('찜 목록을 비웠습니다'); }
+      else { clearRecents(); showToast('최근 본 기록을 비웠습니다'); }
+      renderMain();
+      return;
+    }
+    /* [v3.8] 비교 이어하기 — 지난번 보던 카테고리·조건으로 복귀 */
+    if (t.hasAttribute('data-resume-last')) {
+      if (resumeLast()) showToast('지난번 보던 조건으로 이어서 왔습니다');
+      return;
+    }
+    /* [v3.8] 상황별 AI 큐레이터 상황 칩 (규칙 기반 · 오프라인) */
+    if (t.hasAttribute('data-cur-scenario')) {
+      var scId = t.getAttribute('data-cur-scenario');
+      state.scenario = (state.scenario === scId) ? '' : scId;
+      PickAudio.play('select');
+      renderCategory(state.tab);
+      var curEl = document.getElementById('curator');
+      if (curEl && curEl.scrollIntoView) {
+        try { curEl.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' }); } catch(e){}
+      }
+      return;
+    }
+
     /* 검색어 지우기 (검색창 × · 0건 안내 버튼) */
     if (t.hasAttribute('data-clear-search')) {
       PickAudio.play('tap');
@@ -2180,6 +2653,7 @@ table.cmp td.nowrap{white-space:nowrap}
       if (gp && CAT_BY_ID[gp.category]) {
         var gpSector = sectorOfCat(gp.category) || state.sector;
         clearSearch(false);
+        state.shelf = null; state.scenario = '';
         state.sector = gpSector;
         state.tab = gp.category;
         ssSet(SS_SECTOR, gpSector);
@@ -2214,6 +2688,7 @@ table.cmp td.nowrap{white-space:nowrap}
       var tab = t.getAttribute('data-tab');
       if (CAT_BY_ID[tab]) {
         clearSearch(false);
+        state.shelf = null; state.scenario = '';
         state.tab = tab;
         state.pendingMotion = 'switch';
         PickAudio.play('tap');
@@ -2222,6 +2697,7 @@ table.cmp td.nowrap{white-space:nowrap}
         renderCategory(tab);
         renderHeadMeta();
         syncUrl();
+        renderMyBar();
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
       return;
@@ -2233,6 +2709,7 @@ table.cmp td.nowrap{white-space:nowrap}
       var v = t.getAttribute('data-filter-value');
       if (state.filters[g] !== v) {
         clearSearch(false);
+        state.shelf = null; state.scenario = '';
         state.filters[g] = v;
         state.pendingMotion = 'filter';
         PickAudio.play('select');
@@ -2241,6 +2718,7 @@ table.cmp td.nowrap{white-space:nowrap}
         renderCategory(state.tab);
         renderHeadMeta();
         syncUrl();
+        renderMyBar();
       }
       return;
     }
@@ -2248,6 +2726,7 @@ table.cmp td.nowrap{white-space:nowrap}
     /* 조건 초기화 */
     if (t.hasAttribute('data-reset-filters')) {
       clearSearch(false);
+      state.shelf = null; state.scenario = '';
       state.filters = { budget: DEFAULTS.budget, household: DEFAULTS.household, focus: DEFAULTS.focus };
       state.pendingMotion = 'filter';
       PickAudio.play('select');
@@ -2256,6 +2735,7 @@ table.cmp td.nowrap{white-space:nowrap}
       renderCategory(state.tab);
       renderHeadMeta();
       syncUrl();
+      renderMyBar();
       showToast('조건을 초기화했습니다');
       return;
     }
@@ -2263,6 +2743,8 @@ table.cmp td.nowrap{white-space:nowrap}
     /* 추천 항목 → 해당 상품 카드로 이동 */
     if (t.hasAttribute('data-jump')) {
       var id = t.getAttribute('data-jump');
+      recordRecent(id);
+      state.lastPid = id; saveLast();
       var card = document.getElementById('p-' + id);
       if (card) {
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2274,11 +2756,13 @@ table.cmp td.nowrap{white-space:nowrap}
       return;
     }
 
-    /* 3D 쇼룸 열기 (상품 카드·1위 추천) */
+    /* 3D 쇼룸 열기 (상품 카드·1위 추천 · 큐레이터) */
     if (t.hasAttribute('data-open-3d')) {
       ev.preventDefault();
       PickAudio.unlock();
-      SR.open(t.getAttribute('data-open-3d'));
+      var o3d = t.getAttribute('data-open-3d');
+      recordRecent(o3d); state.lastPid = o3d; saveLast();
+      SR.open(o3d);
       return;
     }
 
@@ -4017,6 +4501,7 @@ table.cmp td.nowrap{white-space:nowrap}
       if (wasOpen && S.pid === pid && S.product) { return true; }
       S.open = true;
       S.pid = pid; S.product = p; S.cat = cat;
+      try { recordRecent(pid); state.lastPid = pid; saveLast(); } catch(eR){}
       S.productList = productListFor(p);
       S.productIdx = -1;
       for (var i = 0; i < S.productList.length; i++) if (S.productList[i].id === pid) { S.productIdx = i; break; }
@@ -4205,7 +4690,7 @@ table.cmp td.nowrap{white-space:nowrap}
   })();
 
   window.__PICK__ = {
-    version: '3.7.0-search',
+    version: '3.8.0-mybox',
     nav: {
       usable: function(){ return histUsable; },
       state: function(){ return histCurrent(); },
@@ -4235,7 +4720,18 @@ table.cmp td.nowrap{white-space:nowrap}
       state: function(){ return SR.state(); }
     },
     audio: PickAudio,
-    reducedMotion: reducedMotion
+    reducedMotion: reducedMotion,
+    mybox: {
+      favs: function(){ return favs.slice(); },
+      recents: function(){ return recents.map(function(x){ return { id: x.id, t: x.t }; }); },
+      last: function(){ return lastView ? JSON.parse(JSON.stringify(lastView)) : null; },
+      toggleFav: function(pid){ return toggleFav(pid); },
+      clearFavs: function(){ clearFavs(); },
+      clearRecents: function(){ clearRecents(); },
+      shelf: function(){ return state.shelf; },
+      scenario: function(){ return state.scenario; },
+      curate: function(catId, sid){ return curate(catId || state.tab, sid); }
+    }
   };
 
   /* ============================================================
@@ -4281,6 +4777,7 @@ table.cmp td.nowrap{white-space:nowrap}
   function focusCard(pid, smooth){
     var card = document.getElementById('p-' + pid);
     if (!card) return false;
+    try { recordRecent(pid); state.lastPid = pid; saveLast(); } catch(eRec){}
     try {
       if (smooth && !reducedMotion() && card.scrollIntoView) {
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4314,6 +4811,48 @@ table.cmp td.nowrap{white-space:nowrap}
     updateSearchChrome();
   }
 
+  /* [v3.8] 카테고리 좌우 스와이프(터치) — 비교표·칩·모달 등 가로 스크롤 영역은 제외 */
+  (function(){
+    if (!mainEl) return;
+    var sx = 0, sy = 0, st = 0, tracking = false;
+    function ignore(el){
+      if (!el || !el.closest) return true;
+      return !!el.closest('.cmp-scroll, .chips, .sectors, .tabs, .search-box, .mybar, .sh-tabs, .top, .botbar, .sr-panel, .sheet, .copy-sheet, input, textarea, select');
+    }
+    mainEl.addEventListener('touchstart', function(ev){
+      if (modalStack.length || state.shelf || searchActive()) return;
+      if (!ev.touches || ev.touches.length !== 1) return;
+      if (ignore(ev.target)) return;
+      tracking = true; sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; st = Date.now();
+    }, { passive: true });
+    mainEl.addEventListener('touchend', function(ev){
+      if (!tracking) return;
+      tracking = false;
+      if (!ev.changedTouches || !ev.changedTouches.length) return;
+      var dx = ev.changedTouches[0].clientX - sx, dy = ev.changedTouches[0].clientY - sy;
+      if (Date.now() - st > 700) return;
+      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+      var list = sectorCats(state.sector);
+      var ix = list.indexOf(state.tab);
+      if (ix < 0) return;
+      var nx = dx < 0 ? ix + 1 : ix - 1;
+      if (nx < 0 || nx >= list.length) {
+        showToast(dx < 0 ? '이 섹터의 마지막 카테고리입니다' : '이 섹터의 첫 카테고리입니다');
+        return;
+      }
+      var ntab = list[nx];
+      clearSearch(false);
+      state.shelf = null; state.scenario = '';
+      state.tab = ntab; state.pendingMotion = 'switch';
+      PickAudio.play('tap');
+      ssSet(SS_TAB, ntab);
+      renderTabs(); renderCategory(ntab); renderHeadMeta(); syncUrl(); renderMyBar();
+      try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch(e){}
+      showToast((CAT_BY_ID[ntab] ? CAT_BY_ID[ntab].name : ntab) + ' 카테고리로 이동');
+    }, { passive: true });
+    mainEl.addEventListener('touchcancel', function(){ tracking = false; }, { passive: true });
+  })();
+
   buildAffRows();
   syncSoundButton();
   bindFirstGesture();
@@ -4322,9 +4861,16 @@ table.cmp td.nowrap{white-space:nowrap}
   initSearch();
   SR.init();
   histInit();
+  saveLast();
+  renderMyBar();
   if (DEEPLINK_MISS) showToast(DEEPLINK_MISS === 'product' ? '주소의 상품을 찾을 수 없어 기본 목록으로 이동했습니다' : '주소의 카테고리를 찾을 수 없어 기본 목록으로 이동했습니다');
   /* ?id=<상품id> 딥링크: 고정 카테고리 바 바로 아래로 해당 상품 카드 스크롤 + 플래시 */
   if (INITIAL.productId) focusCard(INITIAL.productId, false);
+  /* [v3.8] 세션에 조건이 없어 지난 방문의 마지막 카테고리·조건을 이어 불러온 경우 안내 */
+  else if (LAST_AT_BOOT && !DEEPLINK_MISS) {
+    var _lcat = CAT_BY_ID[LAST_AT_BOOT.tab];
+    showToast('지난번 보던 ‘' + (_lcat ? _lcat.name : '') + '’ 조건을 이어서 불러왔습니다');
+  }
 })();
 </script>
 </body>

@@ -279,3 +279,13 @@ CI: `.github/workflows/quality-gate.yml` — push(main) / pull_request 마다 �
 | 파일 크기 | `assets/mini3d-runtime-v3.js` **63.64KB(65,170B) ≤ 64KB** · 정본 소스 `tools/mini3d/v3/mini3d-runtime-v3.src.js` + `build.mjs`(esbuild minify) |
 | 보존 | 기존 `mini3d-runtime.js`(v1)·`mini3d-runtime-v2.js`(v2)·`pick-reality.js` **바이트 동일 동결** · 쇼룸·검색·비교·데이터·UI 변경 0 (스크립트 로더 1줄만 v3 기본으로 교체, `PickReality`와 `Mini3D.reality` 이중 적용 없음) |
 | 테스트 | `node tests/mini3d_v3_node_test.mjs` → **44/44 PASS** · `node tests/mini3d_v2_node_test.mjs` → **25/25 PASS** · 정적 계약(≤64KB·금지 패턴 fetch/eval/외부 URL 0) 통과 |
+
+## 차세대 1단계 — 내 보관함 · 비교 이어하기 · 상황별 AI 큐레이터 (v3.8, 2027-01-02)
+
+- **찜(즐겨찾기)**: 상품 카드·1위 추천 히어로·큐레이터의 `☆ 찜` 버튼(`[data-fav-toggle]`) → `localStorage['pick:set:fav']`(상품 id 배열). 상단 `★ 찜 N` 버튼으로 **내 보관함**(찜한 상품 목록 · 개별 해제 · 전체 해제 · 카드에서 3D/이동).
+- **최근 본 상품**: 3D 쇼룸 열기(‹ › 이동 포함)·상품 카드로 이동(`data-jump`)·검색 결과 이동(`data-goto-product`)·`?id=` 딥링크에서 자동 기록 → `localStorage['pick:set:recent']`(최대 12개, 최신순). `🕘 최근 본 N` 보관함 탭 · 기록 비우기.
+- **비교 이어하기**: 마지막으로 보던 카테고리·조건(예산·가구·중시 포인트)을 `localStorage['pick:set:last']`에 저장. 세션에 조건이 없이 다시 열면(딥링크 없는 기본 주소) 지난 방문 화면을 자동 복원하고 토스트로 안내, 다른 화면으로 이동하면 상단에 `↩ 이어하기` 버튼이 나타나 한 번에 복귀합니다. 보관함 열기/닫기는 히스토리(popstate 뒤로가기)와 연동.
+- **상황별 AI 큐레이터(규칙 기반 · 오프라인)**: 카테고리 화면 하단에 6가지 상황 칩 — 💰 가성비 최우선 · 🤫 조용한 침실·서재 · 🧒 아이·반려동물 있는 집 · 🏠 원룸·좁은 공간 · 🛠 오래 쓰는 유지비 · 🎁 선물·첫 구매. 상품 데이터(가격·스펙·장단점·유지비·가구·포인트)만으로 점수를 계산해 1순위와 근거·다른 후보를 보여 줍니다(외부 API·키·네트워크 0). `__PICK__.mybox.curate(catId, scenarioId)`.
+- **터치 스와이프**: 모바일에서 카테고리 영역을 좌우로 쓸면 다음/이전 카테고리로 이동(비교표·칩·모달 등 가로 스크롤 영역은 제외, 64px 이상·수평 우세일 때만).
+- **호환**: 버전 `__PICK__.version = '3.8.0-mybox'`. 기존 키(`pick:set:*` 설정·세션)와 상품 데이터·Mini3D v3·검색(v3.7)·쇼룸·비교·제휴 링크 로직은 그대로이며, `build.py` 재생성 결과 diff 0.
+- **검증**: Playwright 1280×720 · 390×844 — 찜/보관함/최근 본/이어하기 자동 복원·버튼/큐레이터 6상황/스와이프/검색 실측, pageerror 0 · console error 0 · 가로 오버플로 0 · `mini3d_v2_node_test` 25/25 · `mini3d_v3_node_test` 44/44 PASS.
